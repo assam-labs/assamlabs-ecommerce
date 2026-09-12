@@ -1,7 +1,6 @@
 import { CallToAction } from '@/blocks/CallToAction/config'
 import { Content } from '@/blocks/Content/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
-import { slugField } from 'payload'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
 import { CollectionOverride } from '@payloadcms/plugin-ecommerce/types'
 import {
@@ -18,7 +17,7 @@ import {
   InlineToolbarFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
-import { DefaultDocumentIDType, Where } from 'payload'
+import { DefaultDocumentIDType, slugField, Where } from 'payload'
 
 export const ProductsCollection: CollectionOverride = ({ defaultCollection }) => ({
   ...defaultCollection,
@@ -131,7 +130,6 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                 },
               ],
             },
-
             {
               name: 'layout',
               type: 'blocks',
@@ -144,6 +142,52 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
           fields: [
             ...defaultCollection.fields,
             {
+              name: 'subtitle',
+              type: 'text',
+              label: 'Product Subtitle / Tagline',
+            },
+            {
+              name: 'offers',
+              type: 'array',
+              label: 'Promotional Offers',
+              fields: [
+                {
+                  name: 'title',
+                  type: 'text',
+                  required: true,
+                  label: 'Offer Title (e.g., Get 15% off)',
+                },
+                {
+                  name: 'promoCode',
+                  type: 'text',
+                  label: 'Promo Code (Optional)',
+                },
+              ],
+            },
+            {
+              name: 'trustSignals',
+              type: 'array',
+              label: 'Trust Banners',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                  label: 'Banner Text (e.g., 30-Day Guarantee)',
+                },
+                {
+                  name: 'type',
+                  type: 'select',
+                  defaultValue: 'shield',
+                  options: [
+                    { label: 'Shield (Guarantee/Protection)', value: 'shield' },
+                    { label: 'Truck (Shipping/Delivery)', value: 'truck' },
+                    { label: 'Support (Help/Care)', value: 'support' },
+                  ],
+                },
+              ],
+            },
+            {
               name: 'relatedProducts',
               type: 'relationship',
               filterOptions: ({ id }) => {
@@ -155,7 +199,6 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   }
                 }
 
-                // ID comes back as undefined during seeding so we need to handle that case
                 return {
                   id: {
                     exists: true,
@@ -183,13 +226,9 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
             MetaImageField({
               relationTo: 'media',
             }),
-
             MetaDescriptionField({}),
             PreviewField({
-              // if the `generateUrl` function is configured
               hasGenerateFn: true,
-
-              // field paths to match the target field for data
               titlePath: 'meta.title',
               descriptionPath: 'meta.description',
             }),

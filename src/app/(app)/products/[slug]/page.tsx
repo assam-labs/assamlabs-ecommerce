@@ -2,8 +2,8 @@ import type { Media, Product } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { GridTileImage } from '@/components/Grid/tile'
+import { BuyBox } from '@/components/product/BuyBox'
 import { Gallery } from '@/components/product/Gallery'
-import { ProductDescription } from '@/components/product/ProductDescription'
 import { Button } from '@/components/ui/button'
 import configPromise from '@payload-config'
 import { ChevronLeftIcon } from 'lucide-react'
@@ -17,6 +17,9 @@ import React, { Suspense } from 'react'
 type Args = {
   params: Promise<{
     slug: string
+  }>
+  searchParams: Promise<{
+    [key: string]: string | string[] | undefined
   }>
 }
 
@@ -59,19 +62,52 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
-export default async function ProductPage({ params }: Args) {
+export default async function ProductPage({ params, searchParams }: Args) {
   const { slug } = await params
+  const resolvedSearchParams = await searchParams
+  const variantId = resolvedSearchParams.variant as string | undefined
+
   const product = await queryProductBySlug({ slug })
 
   if (!product) return notFound()
 
-  const gallery =
+  let gallery =
     product.gallery
       ?.filter((item) => typeof item.image === 'object')
       .map((item) => ({
         ...item,
         image: item.image as Media,
       })) || []
+
+  // 1. Re-order gallery based on active variant selection
+  if (variantId && product.variants?.docs) {
+    const selectedVariant = product.variants.docs.find((variant) => {
+      if (typeof variant === 'object') {
+        return String(variant.id) === String(variantId)
+      }
+      return String(variant) === String(variantId)
+    })
+
+    if (selectedVariant && typeof selectedVariant === 'object' && selectedVariant.options) {
+      // Get the IDs of the active options (e.g., the specific color ID)
+      const optionIds = selectedVariant.options.map((opt) =>
+        typeof opt === 'object' ? opt.id : opt,
+      )
+
+      // Find the gallery image that is linked to one of these active options
+      const matchedIndex = gallery.findIndex((item) => {
+        const itemOptId =
+          typeof item.variantOption === 'object' ? item.variantOption?.id : item.variantOption
+        return itemOptId && optionIds.includes(itemOptId as string | number)
+      })
+
+      // Move the matching variant image to the front so the Gallery component displays it first
+      if (matchedIndex > 0) {
+        const [matchedImage] = gallery.splice(matchedIndex, 1)
+        gallery.unshift(matchedImage)
+      }
+    }
+  }
 
   const metaImage = typeof product.meta?.image === 'object' ? product.meta?.image : undefined
   const hasStock = product.enableVariants
@@ -120,7 +156,7 @@ export default async function ProductPage({ params }: Args) {
       <div className="container pt-8 pb-8">
         <Button asChild variant="ghost" className="mb-4">
           <Link href="/shop">
-            <ChevronLeftIcon />
+            <ChevronLeftIcon className="mr-2 h-4 w-4" />
             All products
           </Link>
         </Button>
@@ -128,7 +164,7 @@ export default async function ProductPage({ params }: Args) {
           <div className="h-full w-full basis-full lg:basis-1/2">
             <Suspense
               fallback={
-                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden" />
+                <div className="relative aspect-square h-full max-h-[550px] w-full overflow-hidden bg-muted" />
               }
             >
               {Boolean(gallery?.length) && <Gallery gallery={gallery} />}
@@ -136,20 +172,18 @@ export default async function ProductPage({ params }: Args) {
           </div>
 
           <div className="basis-full lg:basis-1/2">
-            <ProductDescription product={product} />
+            <BuyBox product={product} />
           </div>
         </div>
       </div>
 
-      {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : <></>}
+      {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : null}
 
       {relatedProducts.length ? (
         <div className="container">
           <RelatedProducts products={relatedProducts as Product[]} />
         </div>
-      ) : (
-        <></>
-      )}
+      ) : null}
     </React.Fragment>
   )
 }

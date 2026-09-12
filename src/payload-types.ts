@@ -301,6 +301,21 @@ export interface Product {
   priceInINR?: number | null;
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
+  subtitle?: string | null;
+  offers?:
+    | {
+        title: string;
+        promoCode?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  trustSignals?:
+    | {
+        label: string;
+        type?: ('shield' | 'truck' | 'support') | null;
+        id?: string | null;
+      }[]
+    | null;
   relatedProducts?: (number | Product)[] | null;
   meta?: {
     title?: string | null;
@@ -369,6 +384,18 @@ export interface VariantOption {
    * should be defaulted or dynamic based on label
    */
   value: string;
+  /**
+   * Use if the parent Variant Type is set to "Color Swatch" (e.g., #6B5B53).
+   */
+  colorCode?: string | null;
+  /**
+   * Use if the parent Variant Type is set to "Icon".
+   */
+  iconMedia?: (number | null) | Media;
+  /**
+   * Use if the parent Variant Type is set to "Thumbnail Image".
+   */
+  thumbnailMedia?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -386,6 +413,14 @@ export interface VariantType {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  /**
+   * Determines how these variants render on the product page grid.
+   */
+  uiStyle: 'text' | 'color' | 'icon' | 'thumbnail';
+  /**
+   * Display the variant name alongside the swatch, icon, or thumbnail.
+   */
+  showLabel?: boolean | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1916,6 +1951,8 @@ export interface VariantTypesSelect<T extends boolean = true> {
   label?: T;
   name?: T;
   options?: T;
+  uiStyle?: T;
+  showLabel?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1929,6 +1966,9 @@ export interface VariantOptionsSelect<T extends boolean = true> {
   variantType?: T;
   label?: T;
   value?: T;
+  colorCode?: T;
+  iconMedia?: T;
+  thumbnailMedia?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -1962,6 +2002,21 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInINR?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  subtitle?: T;
+  offers?:
+    | T
+    | {
+        title?: T;
+        promoCode?: T;
+        id?: T;
+      };
+  trustSignals?:
+    | T
+    | {
+        label?: T;
+        type?: T;
+        id?: T;
+      };
   relatedProducts?: T;
   meta?:
     | T
