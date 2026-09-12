@@ -1,5 +1,5 @@
-import { slugField } from 'payload'
 import type { CollectionConfig } from 'payload'
+import { slugField } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 
@@ -19,6 +19,12 @@ export const Categories: CollectionConfig = {
     {
       name: 'title',
       type: 'text',
+      required: true,
+    },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
       required: true,
     },
     slugField({

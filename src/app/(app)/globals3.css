@@ -1,0 +1,282 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@config '../../../tailwind.config.mjs';
+
+@custom-variant dark (&:is([data-theme='dark'] *));
+@custom-variant sm (@media (width >= theme(--breakpoint-sm)));
+@custom-variant md (@media (width >= theme(--breakpoint-md)));
+@custom-variant lg (@media (width >= theme(--breakpoint-lg)));
+@custom-variant xl (@media (width >= theme(--breakpoint-xl)));
+@custom-variant 2xl (@media (width >= theme(--breakpoint-2xl)));
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: unset;
+    font-size: unset;
+  }
+}
+
+@plugin "@tailwindcss/typography";
+
+@source inline("lg:col-span-4");
+@source inline("lg:col-span-6");
+@source inline("lg:col-span-8");
+@source inline("lg:col-span-12");
+@source inline("border-border");
+@source inline("bg-card");
+@source inline("border-error");
+@source inline("bg-error/30");
+@source inline("border-success");
+@source inline("bg-success/30");
+@source inline("border-warning");
+@source inline("bg-warning/30");
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 86rem;
+  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans);
+}
+
+@layer utilities {
+  .container {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @variant sm {
+    .container {
+      max-width: var(--breakpoint-sm);
+    }
+  }
+
+  @variant md {
+    .container {
+      max-width: var(--breakpoint-md);
+      padding-inline: 2rem;
+    }
+  }
+
+  @variant lg {
+    .container {
+      max-width: var(--breakpoint-lg);
+    }
+  }
+
+  @variant xl {
+    .container {
+      max-width: var(--breakpoint-xl);
+    }
+  }
+
+  @variant 2xl {
+    .container {
+      max-width: var(--breakpoint-2xl);
+    }
+  }
+}
+
+:root {
+  /* Deep botanical background */
+  --background: oklch(97% 0.018 105deg);
+  --foreground: oklch(22% 0.035 145deg);
+
+  /* Soft warm green surfaces */
+  --card: oklch(93% 0.035 125deg);
+  --card-foreground: oklch(22% 0.035 145deg);
+
+  --popover: oklch(98% 0.012 105deg);
+  --popover-foreground: oklch(22% 0.035 145deg);
+
+  /* Forest green */
+  --primary: oklch(38% 0.105 145deg);
+  --primary-foreground: oklch(97% 0.018 105deg);
+
+  /* Sage */
+  --secondary: oklch(82% 0.065 135deg);
+  --secondary-foreground: oklch(25% 0.055 145deg);
+
+  /* Soft neutral green */
+  --muted: oklch(91% 0.025 125deg);
+  --muted-foreground: oklch(48% 0.045 145deg);
+
+  /* Natural mint accent */
+  --accent: oklch(78% 0.11 150deg);
+  --accent-foreground: oklch(20% 0.05 145deg);
+
+  /* Warm terracotta instead of harsh red */
+  --destructive: oklch(58% 0.15 35deg);
+  --destructive-foreground: oklch(98% 0.015 105deg);
+
+  /* Soft borders */
+  --border: oklch(82% 0.035 135deg);
+  --input: oklch(86% 0.025 125deg);
+  --ring: oklch(52% 0.11 145deg);
+
+  /* Font */
+  --font-sans: var(--font-dm-sans);
+
+  /* Charts */
+  --chart-1: oklch(38% 0.105 145deg);
+  --chart-2: oklch(58% 0.12 155deg);
+  --chart-3: oklch(70% 0.1 125deg);
+  --chart-4: oklch(72% 0.12 85deg);
+  --chart-5: oklch(58% 0.15 35deg);
+
+  /* Soft rounded design */
+  --radius: 1rem;
+
+  --sidebar: oklch(94% 0.028 125deg);
+  --sidebar-foreground: oklch(22% 0.035 145deg);
+  --sidebar-primary: oklch(38% 0.105 145deg);
+  --sidebar-primary-foreground: oklch(97% 0.018 105deg);
+  --sidebar-accent: oklch(82% 0.065 135deg);
+  --sidebar-border: oklch(82% 0.035 135deg);
+  --sidebar-ring: oklch(52% 0.11 145deg);
+
+  --success: oklch(48% 0.12 145deg);
+  --warning: oklch(76% 0.13 85deg);
+  --error: oklch(58% 0.15 35deg);
+}
+
+[data-theme='dark'] {
+  /* Deep forest */
+  --background: oklch(15% 0.035 145deg);
+  --foreground: oklch(93% 0.025 105deg);
+
+  /* Forest card */
+  --card: oklch(19% 0.04 145deg);
+  --card-foreground: oklch(93% 0.025 105deg);
+
+  --popover: oklch(18% 0.038 145deg);
+  --popover-foreground: oklch(93% 0.025 105deg);
+
+  /* Soft leafy green */
+  --primary: oklch(65% 0.13 145deg);
+  --primary-foreground: oklch(14% 0.035 145deg);
+
+  /* Muted sage */
+  --secondary: oklch(30% 0.065 140deg);
+  --secondary-foreground: oklch(88% 0.035 125deg);
+
+  --muted: oklch(23% 0.04 145deg);
+  --muted-foreground: oklch(70% 0.035 125deg);
+
+  /* Mint */
+  --accent: oklch(70% 0.12 150deg);
+  --accent-foreground: oklch(15% 0.04 145deg);
+
+  /* Terracotta */
+  --destructive: oklch(62% 0.16 35deg);
+  --destructive-foreground: oklch(97% 0.015 105deg);
+
+  /* Low-contrast soft borders */
+  --border: oklch(28% 0.045 145deg);
+  --input: oklch(25% 0.04 145deg);
+  --ring: oklch(60% 0.12 145deg);
+
+  --chart-1: oklch(65% 0.13 145deg);
+  --chart-2: oklch(62% 0.12 155deg);
+  --chart-3: oklch(68% 0.1 125deg);
+  --chart-4: oklch(75% 0.13 85deg);
+  --chart-5: oklch(62% 0.16 35deg);
+
+  --sidebar: oklch(17% 0.04 145deg);
+  --sidebar-foreground: oklch(93% 0.025 105deg);
+  --sidebar-primary: oklch(65% 0.13 145deg);
+  --sidebar-primary-foreground: oklch(14% 0.035 145deg);
+  --sidebar-accent: oklch(30% 0.06 140deg);
+  --sidebar-border: oklch(28% 0.045 145deg);
+  --sidebar-ring: oklch(60% 0.12 145deg);
+
+  --success: oklch(65% 0.13 145deg);
+  --warning: oklch(75% 0.13 85deg);
+  --error: oklch(62% 0.16 35deg);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground min-h-[100vh] flex flex-col;
+  }
+}
+
+html {
+  opacity: 0;
+}
+
+html[data-theme='dark'],
+html[data-theme='light'] {
+  opacity: initial;
+}
+
+a,
+input,
+button {
+  @apply focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50 dark:focus-visible:ring-neutral-600 dark:focus-visible:ring-offset-neutral-900;
+}

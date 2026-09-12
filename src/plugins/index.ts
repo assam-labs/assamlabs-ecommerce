@@ -1,20 +1,38 @@
+import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
 import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
 import { seoPlugin } from '@payloadcms/plugin-seo'
-import { Plugin } from 'payload'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
-import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
+import { Plugin } from 'payload'
 
 import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 
-import { Page, Product } from '@/payload-types'
-import { getServerSideURL } from '@/utilities/getURL'
-import { ProductsCollection } from '@/collections/Products'
-import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
+import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
 import { isAdmin } from '@/access/isAdmin'
 import { isDocumentOwner } from '@/access/isDocumentOwner'
+import { Media } from '@/collections/Media'
+import { ProductsCollection } from '@/collections/Products'
+import { Page, Product } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
+import { s3Storage } from '@payloadcms/storage-s3'
+
+
+const buildR2URL = ({
+  filename,
+  prefix,
+}: {
+  filename?: string | null
+  prefix?: string | null
+}) => {
+  const base = process.env.R2_PUBLIC_BASE_URL!
+
+  if (!filename) return base
+
+  return `${base}/${prefix ? `${prefix}/` : ''}${filename}`
+}
+
 
 const generateTitle: GenerateTitle<Product | Page> = ({ doc }) => {
   return doc?.title ? `${doc.title} | Payload Ecommerce Template` : 'Payload Ecommerce Template'
@@ -77,6 +95,24 @@ export const plugins: Plugin[] = [
     },
   }),
   ecommercePlugin({
+
+    currencies: {
+      defaultCurrency: 'INR',
+      supportedCurrencies: [
+        {
+          code: 'INR',
+          label: 'Indian Rupee',
+          symbol: '₹',
+          decimals: 2,
+        },
+        {
+          code: 'USD',
+          label: 'US Dollar',
+          symbol: '$',
+          decimals: 2,
+        },
+      ],
+    },
     access: {
       adminOnlyFieldAccess,
       adminOrPublishedStatus,
@@ -128,4 +164,30 @@ export const plugins: Plugin[] = [
       productsCollectionOverride: ProductsCollection,
     },
   }),
+
+
+  s3Storage({
+    bucket: process.env.R2_BUCKET!,
+
+    config: {
+      endpoint: process.env.R2_ENDPOINT!,
+      region: 'auto',
+
+      credentials: {
+        accessKeyId: process.env.R2_ACCESS_KEY_ID!,
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
+      },
+    },
+
+    collections: {
+      [Media.slug]: {
+        prefix: 'media',
+        generateFileURL: buildR2URL,
+      },
+    },
+  })
+
 ]
+
+
+

@@ -1,19 +1,19 @@
-import type { Product, Variant } from '@/payload-types'
+import type { Product } from '@/payload-types'
 
-import Link from 'next/link'
-import React from 'react'
-import clsx from 'clsx'
 import { Media } from '@/components/Media'
 import { Price } from '@/components/Price'
+import clsx from 'clsx'
+import Link from 'next/link'
+import React from 'react'
 
 type Props = {
   product: Partial<Product>
 }
 
 export const ProductGridItem: React.FC<Props> = ({ product }) => {
-  const { gallery, priceInUSD, title } = product
+  const { gallery, priceInINR, title } = product
 
-  let price = priceInUSD
+  let price = priceInINR
 
   const variants = product.variants?.docs
 
@@ -22,10 +22,10 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
     if (
       variant &&
       typeof variant === 'object' &&
-      variant?.priceInUSD &&
-      typeof variant.priceInUSD === 'number'
+      variant?.priceInINR &&
+      typeof variant.priceInINR === 'number'
     ) {
-      price = variant.priceInUSD
+      price = variant.priceInINR
     }
   }
 
@@ -52,8 +52,9 @@ export const ProductGridItem: React.FC<Props> = ({ product }) => {
         <div>{title}</div>
 
         {typeof price === 'number' && (
-          <div className="">
-            <Price amount={price} />
+          <div className="text-primary font-semibold">
+            {/* Explicitly passing currencyCode */}
+            <Price amount={price} currencyCode="INR" />
           </div>
         )}
       </div>

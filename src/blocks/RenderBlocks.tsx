@@ -3,13 +3,19 @@ import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { CarouselBlock } from '@/blocks/Carousel/Component'
 import { ContentBlock } from '@/blocks/Content/Component'
+import { EcommerceHero } from '@/blocks/EcommerceHero/Component'
+import { FeaturedProduct } from '@/blocks/FeaturedProduct/Component'
 import { FormBlock } from '@/blocks/Form/Component'
+import { FourLatestItemsBlock } from '@/blocks/FourLatestItems/Component'
+
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import { ThreeItemGridBlock } from '@/blocks/ThreeItemGrid/Component'
 import { toKebabCase } from '@/utilities/toKebabCase'
 import React, { Fragment } from 'react'
 
 import type { Page } from '../payload-types'
+import { HeroBannersBlock } from './HeroBanners/Component'
+import { ProductGridBlock } from './ProductGridBlock/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -20,6 +26,11 @@ const blockComponents = {
   formBlock: FormBlock,
   mediaBlock: MediaBlock,
   threeItemGrid: ThreeItemGridBlock,
+  fourLatestItems: FourLatestItemsBlock,
+  ecommerceHero: EcommerceHero,
+  featuredProduct: FeaturedProduct,
+  heroBanners: HeroBannersBlock,
+  productGrid: ProductGridBlock,
 }
 
 export const RenderBlocks: React.FC<{
