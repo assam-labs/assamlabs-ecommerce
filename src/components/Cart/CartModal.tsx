@@ -14,7 +14,7 @@ import { ShoppingCart } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Product } from '@/payload-types'
@@ -22,11 +22,15 @@ import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
 
-export function CartModal() {
+export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = {}) {
   const { cart } = useCart()
   const [isOpen, setIsOpen] = useState(false)
 
   const pathname = usePathname()
+
+  // Track the previous quantity and initial server load
+  const isInitialCartLoad = useRef(true)
+  const prevQuantity = useRef(0)
 
   useEffect(() => {
     // Close the cart modal when the pathname changes.
@@ -38,9 +42,28 @@ export function CartModal() {
     return cart.items.reduce((quantity, item) => (item.quantity || 0) + quantity, 0)
   }, [cart])
 
-  console.log('FULL CART', cart)
+  // NEW: Global listener to open cart when items are added
+  useEffect(() => {
+    const currentQty = totalQuantity || 0
 
-  console.log(JSON.stringify(cart, null, 2))
+    // 1. Wait for the cart to hydrate from the server on first load
+    if (isInitialCartLoad.current) {
+      if (cart) {
+        isInitialCartLoad.current = false
+        prevQuantity.current = currentQty
+      }
+      return
+    }
+
+    // 2. If auto-open is enabled and the quantity increases, open the drawer
+    if (autoOpenCart && currentQty > prevQuantity.current) {
+      setIsOpen(true)
+    }
+
+    // 3. Keep the ref updated for the next change
+    prevQuantity.current = currentQty
+  }, [cart, totalQuantity, autoOpenCart])
+
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
       <SheetTrigger asChild>
@@ -55,13 +78,13 @@ export function CartModal() {
         </SheetHeader>
 
         {!cart || cart?.items?.length === 0 ? (
-          <div className="text-center flex flex-col items-center gap-2">
+          <div className="flex flex-col items-center gap-2 text-center">
             <ShoppingCart className="h-16" />
             <p className="text-center text-2xl font-bold">Your cart is empty.</p>
           </div>
         ) : (
-          <div className="grow flex px-4">
-            <div className="flex flex-col justify-between w-full">
+          <div className="flex grow px-4">
+            <div className="flex w-full flex-col justify-between">
               <ul className="grow overflow-auto py-4">
                 {cart?.items?.map((item, i) => {
                   const product = item.product
@@ -88,12 +111,12 @@ export function CartModal() {
                   if (isVariant) {
                     price = variant?.priceInINR
 
-                    const imageVariant = product.gallery?.find((item) => {
-                      if (!item.variantOption) return false
+                    const imageVariant = product.gallery?.find((galleryItem) => {
+                      if (!galleryItem.variantOption) return false
                       const variantOptionID =
-                        typeof item.variantOption === 'object'
-                          ? item.variantOption.id
-                          : item.variantOption
+                        typeof galleryItem.variantOption === 'object'
+                          ? galleryItem.variantOption.id
+                          : galleryItem.variantOption
 
                       const hasMatch = variant?.options?.some((option) => {
                         if (typeof option === 'object') return option.id === variantOptionID
@@ -133,7 +156,7 @@ export function CartModal() {
                           <div className="flex flex-1 flex-col text-base">
                             <span className="leading-tight">{product?.title}</span>
                             {isVariant && variant ? (
-                              <p className="text-sm text-neutral-500 dark:text-neutral-400 capitalize">
+                              <p className="capitalize text-sm text-neutral-500 dark:text-neutral-400">
                                 {variant.options
                                   ?.map((option) => {
                                     if (typeof option === 'object') return option.label

@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import clsx from 'clsx'
 import { ShoppingCart } from 'lucide-react'
-import React from 'react'
 
 export function OpenCartButton({
   className,
@@ -13,18 +12,18 @@ export function OpenCartButton({
 }) {
   return (
     <Button
-      variant="nav"
-      size="clear"
-      className="navLink relative items-end hover:cursor-pointer"
+      variant="ghost"
+      size="icon"
+      className={clsx('relative h-10 w-10 rounded-full hover:cursor-pointer', className)}
       {...rest}
     >
-      <span>Cart</span>
+      <ShoppingCart className="h-5 w-5 text-foreground" />
+      <span className="sr-only">Cart</span>
 
       {quantity ? (
-        <>
-          <span>•</span>
-          <span>{quantity}</span>
-        </>
+        <div className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-sm">
+          {quantity}
+        </div>
       ) : null}
     </Button>
   )

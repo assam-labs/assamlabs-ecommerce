@@ -6,6 +6,7 @@ import { Price } from '@/components/Price'
 import { BuyBox } from '@/components/product/BuyBox'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductInfo } from '@/components/product/ProductInfo'
+import { ProductReviews } from '@/components/product/ProductReviews'
 import { Button } from '@/components/ui/button'
 import configPromise from '@payload-config'
 import { ChevronLeftIcon } from 'lucide-react'
@@ -181,6 +182,7 @@ export default async function ProductPage({ params, searchParams }: Args) {
 
       {/* Render the 2-column rich text description */}
       <ProductInfo description={product.description} />
+      <ProductReviews productId={product.id} />
 
       {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : null}
 
