@@ -59,10 +59,10 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
   const image =
     gallery?.[0]?.image && typeof gallery[0].image !== 'string' ? gallery[0].image : null
 
-  const discount = 0
+  const discount = 20
 
-  const discountedPrice =
-    typeof price === 'number' ? Math.round(price * (1 - discount / 100)) : null
+  const originalPrice =
+    typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
 
   const rating = 4.8
 
@@ -204,15 +204,13 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
         </Link>
 
         {/* Price */}
-        {typeof price === 'number' && discountedPrice !== null && (
+        {typeof price === 'number' && originalPrice !== null && (
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-lg font-bold tracking-tight">
-              <Price amount={discountedPrice} currencyCode="INR" />
-            </span>
-
-            <span className="text-sm text-muted-foreground line-through">
               <Price amount={price} currencyCode="INR" />
             </span>
+
+            <span className="text-sm text-muted-foreground line-through">₹{originalPrice}</span>
           </div>
         )}
 

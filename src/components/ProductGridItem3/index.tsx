@@ -27,10 +27,11 @@ export const ProductGridItem3: React.FC<Props> = ({ product }) => {
   const image =
     gallery?.[0]?.image && typeof gallery[0].image !== 'string' ? gallery[0].image : null
 
-  const discount = 0
+  const discount = 20
 
-  const discountedPrice =
-    typeof price === 'number' ? Math.round(price * (1 - discount / 100)) : null
+  // Calculates a clean Rupee integer (e.g., 222)
+  const originalPrice =
+    typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
 
   return (
     <Link href={`/products/${product.slug}`} className="group block h-full">
@@ -64,14 +65,14 @@ export const ProductGridItem3: React.FC<Props> = ({ product }) => {
               </h3>
             </div>
 
-            {typeof price === 'number' && discountedPrice !== null && (
+            {typeof price === 'number' && originalPrice !== null && (
               <div className="shrink-0 rounded-md border border-border bg-background px-2 py-1.5 text-right shadow-sm sm:rounded-lg sm:px-3 sm:py-2">
                 <div className="text-sm font-bold leading-none text-foreground sm:text-base">
-                  <Price amount={discountedPrice} currencyCode="INR" />
+                  <Price amount={price} currencyCode="INR" />
                 </div>
 
                 <div className="mt-0.5 text-[9px] text-muted-foreground line-through sm:mt-1 sm:text-[11px]">
-                  <Price amount={price} currencyCode="INR" />
+                  ₹{originalPrice}
                 </div>
               </div>
             )}

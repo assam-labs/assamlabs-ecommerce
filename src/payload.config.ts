@@ -8,6 +8,7 @@ import {
   OrderedListFeature,
   UnderlineFeature,
   UnorderedListFeature,
+  UploadFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 import path from 'path'
@@ -77,6 +78,13 @@ export default buildConfig({
         }),
         IndentFeature(),
         EXPERIMENTAL_TableFeature(),
+        UploadFeature({
+          collections: {
+            media: {
+              fields: [],
+            },
+          },
+        }),
       ]
     },
   }),

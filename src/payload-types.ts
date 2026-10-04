@@ -203,6 +203,9 @@ export interface User {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  authProvider?: ('local' | 'google') | null;
+  googleId?: string | null;
+  googlePicture?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1430,6 +1433,9 @@ export interface UsersSelect<T extends boolean = true> {
   orders?: T;
   cart?: T;
   addresses?: T;
+  authProvider?: T;
+  googleId?: T;
+  googlePicture?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

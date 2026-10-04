@@ -78,10 +78,10 @@ export const FeaturedProduct: React.FC<Props> = ({
       ? product.gallery[0].image
       : null
 
-  const discount = 10
+  const discount = 20
 
-  const discountedPrice =
-    typeof price === 'number' ? Math.round(price * (1 - discount / 100)) : null
+  const originalPrice =
+    typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
 
   const rating = 4.8
 
@@ -223,15 +223,15 @@ export const FeaturedProduct: React.FC<Props> = ({
             </p>
           )}
 
-          {typeof price === 'number' && discountedPrice !== null && (
+          {typeof price === 'number' && originalPrice !== null && (
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <span className="text-2xl font-bold tracking-tight md:text-3xl">
-                <Price amount={discountedPrice} currencyCode="INR" />
+                <Price amount={price} currencyCode="INR" />
               </span>
 
               {showDiscount && (
                 <span className="text-base text-muted-foreground line-through">
-                  <Price amount={price} currencyCode="INR" />
+                  ₹{originalPrice}
                 </span>
               )}
             </div>

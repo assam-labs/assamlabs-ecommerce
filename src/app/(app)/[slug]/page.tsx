@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { homeStaticData } from '@/endpoints/seed/home-static'
@@ -63,7 +64,9 @@ export default async function Page({ params }: Args) {
   return (
     <article className=" pb-24">
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+      <Suspense fallback={<div className="h-32 w-full animate-pulse bg-muted/50 rounded-lg" />}>
+        <RenderBlocks blocks={layout} />
+      </Suspense>
     </article>
   )
 }

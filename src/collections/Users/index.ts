@@ -2,8 +2,8 @@ import type { CollectionConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { publicAccess } from '@/access/publicAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
+import { publicAccess } from '@/access/publicAccess'
 import { checkRole } from '@/access/utilities'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
@@ -20,7 +20,7 @@ export const Users: CollectionConfig = {
   },
   admin: {
     group: 'Users',
-    defaultColumns: ['name', 'email', 'roles'],
+    defaultColumns: ['name', 'email', 'authProvider', 'roles'],
     useAsTitle: 'name',
   },
   auth: {
@@ -83,6 +83,37 @@ export const Users: CollectionConfig = {
       admin: {
         allowCreate: false,
         defaultColumns: ['id'],
+      },
+    },
+    // OAUTH FIELDS
+    {
+      name: 'authProvider',
+      type: 'select',
+      defaultValue: 'local',
+      options: [
+        { label: 'Local (Email/Password)', value: 'local' },
+        { label: 'Google OAuth', value: 'google' },
+      ],
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'googleId',
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => data?.authProvider === 'google',
+      },
+    },
+    {
+      name: 'googlePicture', // Storing the Google profile image URL
+      type: 'text',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        condition: (data) => data?.authProvider === 'google',
       },
     },
   ],

@@ -13,7 +13,7 @@ export const CategoryCard: React.FC<Props> = ({ category }) => {
 
   return (
     <Link
-      href={`/categories/${category.slug}`}
+      href={`/shop?category=${category.id}`}
       className="group relative block aspect-[4/3] w-64 shrink-0 overflow-hidden rounded-lg border bg-card sm:w-72"
     >
       {image && (

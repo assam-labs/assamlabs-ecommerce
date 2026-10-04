@@ -16,6 +16,7 @@ import {
   HorizontalRuleFeature,
   InlineToolbarFeature,
   lexicalEditor,
+  UploadFeature,
 } from '@payloadcms/richtext-lexical'
 import { DefaultDocumentIDType, slugField, Where } from 'payload'
 
@@ -70,6 +71,13 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                     FixedToolbarFeature(),
                     InlineToolbarFeature(),
                     HorizontalRuleFeature(),
+                    UploadFeature({
+                      collections: {
+                        media: {
+                          fields: [],
+                        },
+                      },
+                    }),
                   ]
                 },
               }),
