@@ -50,7 +50,7 @@ export default async function ShopPage({ searchParams }: Props) {
                           },
                         },
                         {
-                          description: {
+                          'meta.description': {
                             like: searchValue,
                           },
                         },

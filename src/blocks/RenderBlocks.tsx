@@ -16,6 +16,7 @@ import React, { Fragment } from 'react'
 import type { Page } from '../payload-types'
 import { HeroBannersBlock } from './HeroBanners/Component'
 import { ProductGridBlock } from './ProductGridBlock/Component'
+import { SearchBlock } from './Search/Component'
 
 const blockComponents = {
   archive: ArchiveBlock,
@@ -31,6 +32,7 @@ const blockComponents = {
   featuredProduct: FeaturedProduct,
   heroBanners: HeroBannersBlock,
   productGrid: ProductGridBlock,
+  search: SearchBlock,
 }
 
 export const RenderBlocks: React.FC<{

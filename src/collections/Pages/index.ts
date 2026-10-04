@@ -14,6 +14,7 @@ import { FourLatestItems } from '@/blocks/FourLatestItems/config'
 import { HeroBannersBlock } from '@/blocks/HeroBanners/config'
 import { MediaBlock } from '@/blocks/MediaBlock/config'
 import { ProductGridBlock } from '@/blocks/ProductGridBlock/config'
+import { SearchBlock } from '@/blocks/Search/config'
 import { ThreeItemGrid } from '@/blocks/ThreeItemGrid/config'
 import { hero } from '@/fields/hero'
 import { generatePreviewPath } from '@/utilities/generatePreviewPath'
@@ -26,6 +27,7 @@ import {
 } from '@payloadcms/plugin-seo/fields'
 import { slugField } from 'payload'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
+
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -106,6 +108,7 @@ export const Pages: CollectionConfig = {
                 FeaturedProduct,
                 HeroBannersBlock,
                 ProductGridBlock,
+                SearchBlock
               ],
               required: true,
             },

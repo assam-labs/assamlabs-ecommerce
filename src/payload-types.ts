@@ -696,6 +696,7 @@ export interface Page {
         blockType: 'heroBanners';
       }
     | ProductGridBlock
+    | SearchBlock
   )[];
   meta?: {
     title?: string | null;
@@ -1137,6 +1138,18 @@ export interface ProductGridBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'productGrid';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SearchBlock".
+ */
+export interface SearchBlock {
+  heading?: string | null;
+  subheading?: string | null;
+  placeholder?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'search';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1585,6 +1598,7 @@ export interface PagesSelect<T extends boolean = true> {
               blockName?: T;
             };
         productGrid?: T | ProductGridBlockSelect<T>;
+        search?: T | SearchBlockSelect<T>;
       };
   meta?:
     | T
@@ -1748,6 +1762,17 @@ export interface ProductGridBlockSelect<T extends boolean = true> {
   category?: T;
   categories?: T;
   products?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SearchBlock_select".
+ */
+export interface SearchBlockSelect<T extends boolean = true> {
+  heading?: T;
+  subheading?: T;
+  placeholder?: T;
   id?: T;
   blockName?: T;
 }
