@@ -3,7 +3,6 @@ import type { CollectionConfig } from 'payload'
 import { adminOnly } from '@/access/adminOnly'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { adminOrSelf } from '@/access/adminOrSelf'
-import { publicAccess } from '@/access/publicAccess'
 import { checkRole } from '@/access/utilities'
 
 import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
@@ -12,7 +11,19 @@ export const Users: CollectionConfig = {
   slug: 'users',
   access: {
     admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
+    create: async ({ req }) => {
+      const { totalDocs } = await req.payload.count({
+        collection: 'users',
+      })
+
+      if (totalDocs === 0) {
+        return true
+      }
+
+      const secret = req.headers.get('x-user-registration-secret')
+
+      return secret === process.env.USER_REGISTRATION_SECRET
+    },
     delete: adminOnly,
     read: adminOrSelf,
     unlock: adminOnly,

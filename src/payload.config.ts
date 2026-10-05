@@ -21,6 +21,7 @@ import {
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+import { Posts } from './collections/Posts'
 import { plugins } from './plugins'
 
 
@@ -40,7 +41,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, Reviews],
+  collections: [Users, Pages, Categories, Media, Reviews, Posts],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',

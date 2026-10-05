@@ -14,17 +14,18 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 
-import { cssVariables } from '@/cssVariables'
-import { CheckoutForm } from '@/components/forms/CheckoutForm'
-import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
-import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
-import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
-import { Address } from '@/payload-types'
-import { Checkbox } from '@/components/ui/checkbox'
 import { AddressItem } from '@/components/addresses/AddressItem'
+import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
+import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
+import { CheckoutForm } from '@/components/forms/CheckoutForm'
 import { FormItem } from '@/components/forms/FormItem'
-import { toast } from 'sonner'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { Checkbox } from '@/components/ui/checkbox'
+import { cssVariables } from '@/cssVariables'
+import { Address } from '@/payload-types'
+import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
+import { toast } from 'sonner'
+import { GoogleLoginButton } from '../auth/GoogleLoginButton'
 
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
 const stripe = loadStripe(apiKey)
@@ -75,6 +76,15 @@ export const CheckoutPage: React.FC = () => {
       setEmailEditable(true)
     }
   }, [])
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/users/logout', { method: 'POST' })
+      window.location.reload() // Reload to clear session state globally
+    } catch (error) {
+      console.error('Logout failed', error)
+    }
+  }
 
   const initiatePaymentIntent = useCallback(
     async (paymentID: string) => {
@@ -132,15 +142,16 @@ export const CheckoutPage: React.FC = () => {
       <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
         <h2 className="font-medium text-3xl">Contact</h2>
         {!user && (
-          <div className=" bg-accent dark:bg-black rounded-lg p-4 w-full flex items-center">
-            <div className="prose dark:prose-invert">
-              <Button asChild className="no-underline text-inherit" variant="outline">
-                <Link href="/login">Log in</Link>
-              </Button>
-              <p className="mt-0">
-                <span className="mx-2">or</span>
-                <Link href="/create-account">create an account</Link>
-              </p>
+          <div className="w-full rounded-lg bg-accent p-4 dark:bg-black">
+            <div className="flex flex-col gap-3">
+              <div>
+                <p className="font-medium">Sign in to continue</p>
+                <p className="text-sm text-muted-foreground">
+                  Sign in with Google to continue with your checkout.
+                </p>
+              </div>
+
+              <GoogleLoginButton />
             </div>
           </div>
         )}
@@ -150,9 +161,9 @@ export const CheckoutPage: React.FC = () => {
               <p>{user.email}</p>{' '}
               <p>
                 Not you?{' '}
-                <Link className="underline" href="/logout">
+                <span className="underline cursor-pointer" onClick={handleLogout}>
                   Log out
-                </Link>
+                </span>
               </p>
             </div>
           </div>

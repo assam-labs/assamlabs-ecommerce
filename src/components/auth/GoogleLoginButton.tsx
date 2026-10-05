@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { User } from '@/payload-types'
 import { LogOut, Package, User as UserIcon } from 'lucide-react'
 import Link from 'next/link'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 export function GoogleLoginButton() {
@@ -13,6 +14,9 @@ export function GoogleLoginButton() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [imageError, setImageError] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
   // 1. Fetch current user session on mount
   useEffect(() => {
@@ -45,12 +49,25 @@ export function GoogleLoginButton() {
 
   const handleGoogleLogin = () => {
     setIsLoading(true)
+
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-    const redirectUri = 'http://localhost:3000/api/auth/google/callback'
+    const redirectUri = `${window.location.origin}/api/auth/google/callback`
+
+    const currentUrl = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`
+
+    const state = encodeURIComponent(currentUrl)
+
     const scope = encodeURIComponent('openid email profile')
     const responseType = 'code'
 
-    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=${responseType}&scope=${scope}`
+    const authUrl =
+      `https://accounts.google.com/o/oauth2/v2/auth` +
+      `?client_id=${clientId}` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+      `&response_type=${responseType}` +
+      `&scope=${scope}` +
+      `&state=${state}`
+
     window.location.href = authUrl
   }
 

@@ -47,11 +47,20 @@ export async function GET(req: NextRequest): Promise<Response> {
   const draft = await draftMode()
 
   if (!user) {
-    draft.disable()
-    return new Response('You are not allowed to preview this page', { status: 403 })
+    return new Response(
+      JSON.stringify({
+        message: 'No authenticated user',
+        cookies: req.headers.get('cookie'),
+        path,
+      }),
+      {
+        status: 403,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      },
+    )
   }
-
-  // You can add additional checks here to see if the user is allowed to preview this page
 
   draft.enable()
 

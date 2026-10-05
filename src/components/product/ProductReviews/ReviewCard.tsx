@@ -1,3 +1,4 @@
+import { ReviewAvatar } from './ReviewAvatar'
 import { StarRating } from './StarRating'
 
 type Review = {
@@ -42,17 +43,7 @@ export function ReviewCard({ review }: { review: Review }) {
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex items-center gap-3">
-            {review.customer?.googlePicture ? (
-              <img
-                src={review.customer.googlePicture}
-                alt={customerName}
-                className="h-9 w-9 shrink-0 rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                {customerName.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <ReviewAvatar image={review.customer?.googlePicture} name={customerName} />
 
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">{customerName}</p>

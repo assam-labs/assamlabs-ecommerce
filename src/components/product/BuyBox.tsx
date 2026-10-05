@@ -4,6 +4,7 @@ import { Price } from '@/components/Price'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Product, Variant } from '@/payload-types'
+import type { ReviewSummary } from '@/utilities/getProductReviewSummary'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { Copy, Headphones, Minus, Plus, Shield, Star, Truck } from 'lucide-react'
 import Image from 'next/image'
@@ -11,7 +12,13 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
-export function BuyBox({ product }: { product: Product }) {
+export function BuyBox({
+  product,
+  reviewSummary,
+}: {
+  product: Product
+  reviewSummary: ReviewSummary
+}) {
   const { addItem, cart } = useCart()
   const searchParams = useSearchParams()
   const router = useRouter()
@@ -185,12 +192,31 @@ export function BuyBox({ product }: { product: Product }) {
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <div className="flex items-center gap-0.5">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="h-5 w-5 fill-primary text-primary" />
-            ))}
+            {[1, 2, 3, 4, 5].map((star) => {
+              const fillPercentage =
+                Math.min(Math.max(reviewSummary.average - star + 1, 0), 1) * 100
+
+              return (
+                <div key={star} className="relative h-5 w-5">
+                  <Star className="absolute inset-0 h-5 w-5 text-muted-foreground" />
+
+                  <div
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ width: `${fillPercentage}%` }}
+                  >
+                    <Star className="h-5 w-5 fill-primary text-primary" />
+                  </div>
+                </div>
+              )
+            })}
           </div>
-          <span className="font-medium text-primary ml-1">4.8 (439 reviews)</span>
-          <span>| 1 Crore + Happy Customers</span>
+          {reviewSummary.total > 0 ? (
+            <a href="#reviews" className="font-medium text-primary ml-1 hover:underline">
+              {reviewSummary.average.toFixed(1)} ({reviewSummary.total} reviews)
+            </a>
+          ) : (
+            <span className="font-medium text-muted-foreground ml-1">No reviews yet</span>
+          )}
         </div>
         <h1 className="text-4xl font-bold tracking-tight text-foreground">{product.title}</h1>
         {product.subtitle && <p className="text-lg text-muted-foreground">{product.subtitle}</p>}
