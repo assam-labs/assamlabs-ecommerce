@@ -155,6 +155,14 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
               label: 'Product Subtitle / Tagline',
             },
             {
+              name: 'discountPercentage',
+              type: 'number',
+              defaultValue: 20,
+              min: 0,
+              max: 100,
+              label: 'Discount Percentage',
+            },
+            {
               name: 'offers',
               type: 'array',
               label: 'Promotional Offers',

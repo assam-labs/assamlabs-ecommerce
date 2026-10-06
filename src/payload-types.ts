@@ -309,6 +309,7 @@ export interface Product {
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
   subtitle?: string | null;
+  discountPercentage?: number | null;
   offers?:
     | {
         title: string;
@@ -2145,6 +2146,7 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInUSDEnabled?: T;
   priceInUSD?: T;
   subtitle?: T;
+  discountPercentage?: T;
   offers?:
     | T
     | {

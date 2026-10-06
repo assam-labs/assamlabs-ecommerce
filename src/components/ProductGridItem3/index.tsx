@@ -27,7 +27,7 @@ export const ProductGridItem3: React.FC<Props> = ({ product }) => {
   const image =
     gallery?.[0]?.image && typeof gallery[0].image !== 'string' ? gallery[0].image : null
 
-  const discount = 20
+  const discount = product.discountPercentage || 20
 
   const originalPrice =
     typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null

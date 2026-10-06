@@ -1,7 +1,10 @@
 import { Grid } from '@/components/Grid'
+import { Pagination } from '@/components/Pagination'
+
 import { ProductGridItem2 } from '@/components/ProductGridItem2'
 import { addReviewSummariesToProducts } from '@/utilities/addReviewSummariesToProducts'
 import configPromise from '@payload-config'
+
 import { getPayload } from 'payload'
 
 export const metadata = {
@@ -16,13 +19,18 @@ type Props = {
 }
 
 export default async function ShopPage({ searchParams }: Props) {
-  const { q: searchValue, sort, category } = await searchParams
+  const { q: searchValue, sort, category, page: pageParam } = await searchParams
+
+  const page = Math.max(1, Number(pageParam) || 1)
+
   const payload = await getPayload({ config: configPromise })
 
   const products = await payload.find({
     collection: 'products',
     draft: false,
     overrideAccess: false,
+    page,
+    limit: 30,
     select: {
       title: true,
       slug: true,
@@ -30,6 +38,7 @@ export default async function ShopPage({ searchParams }: Props) {
       categories: true,
       priceInINR: true,
       variants: true,
+      discountPercentage: true,
     },
     ...(sort ? { sort } : { sort: 'title' }),
     ...(searchValue || category
@@ -94,11 +103,15 @@ export default async function ShopPage({ searchParams }: Props) {
       )}
 
       {productsWithReviews.length > 0 ? (
-        <Grid className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
-          {productsWithReviews.map((product) => (
-            <ProductGridItem2 key={product.id} product={product} />
-          ))}
-        </Grid>
+        <>
+          <Grid className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {productsWithReviews.map((product) => (
+              <ProductGridItem2 key={product.id} product={product} />
+            ))}
+          </Grid>
+
+          <Pagination page={products.page ?? 1} totalPages={products.totalPages ?? 1} />
+        </>
       ) : null}
     </div>
   )

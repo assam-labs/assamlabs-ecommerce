@@ -66,7 +66,7 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
   const image =
     gallery?.[0]?.image && typeof gallery[0].image !== 'string' ? gallery[0].image : null
 
-  const discount = 20
+  const discount = product.discountPercentage || 20
 
   const originalPrice =
     typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
@@ -161,8 +161,8 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
           )}
 
           {/* Top controls */}
-          <div className="absolute inset-x-4 top-4 flex items-center">
-            <span className="hidden h-9 items-center rounded-full bg-primary px-3 text-xs font-semibold leading-none text-primary-foreground shadow-sm sm:inline-flex">
+          <div className="absolute inset-x-3 top-3 flex items-center">
+            <span className="hidden h-7 items-center rounded-full bg-primary px-2.5 text-[10px] font-semibold leading-none text-primary-foreground shadow-sm sm:inline-flex">
               {discount}% OFF
             </span>
 
@@ -175,10 +175,10 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
                 event.stopPropagation()
                 setIsWishlisted((value) => !value)
               }}
-              className="ml-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 shadow-sm backdrop-blur transition-all hover:scale-105"
+              className="ml-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 shadow-sm backdrop-blur transition-all hover:scale-105"
             >
               <Heart
-                className="h-5 w-5 transition-all"
+                className="h-4 w-4 transition-all"
                 fill={isWishlisted ? 'currentColor' : 'none'}
               />
             </button>
