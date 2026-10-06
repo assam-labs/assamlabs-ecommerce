@@ -108,7 +108,8 @@ export const Pages: CollectionConfig = {
                 FeaturedProduct,
                 HeroBannersBlock,
                 ProductGridBlock,
-                SearchBlock
+                SearchBlock,
+
               ],
               required: true,
             },

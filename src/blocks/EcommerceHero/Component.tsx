@@ -1,4 +1,8 @@
-import type { EcommerceHeroBlock as EcommerceHeroBlockProps, Product } from '@/payload-types'
+import type {
+  Category,
+  EcommerceHeroBlock as EcommerceHeroBlockProps,
+  Product,
+} from '@/payload-types'
 
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -7,17 +11,46 @@ import React from 'react'
 import { CategoryCarousel } from '@/components/CategoryCarousel'
 import { ProductMosaicGrid } from '@/components/ProductMosaicGrid'
 
-export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({ heading, subheading }) => {
-  const payload = await getPayload({ config: configPromise })
+export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({
+  heading,
+  subheading,
+  products,
+  categories,
+}) => {
+  const selectedCategories = (categories ?? []).filter(
+    (category): category is Category => typeof category === 'object',
+  )
 
-  const { docs: products } = await payload.find({
-    collection: 'products',
-    draft: false,
-    overrideAccess: false,
-    limit: 8,
-    sort: '-createdAt',
-    depth: 1,
-  })
+  const productIDs = (products ?? []).map((product) =>
+    typeof product === 'object' ? product.id : product,
+  )
+
+  let selectedProducts: Product[] = []
+
+  if (productIDs.length > 0) {
+    const payload = await getPayload({ config: configPromise })
+
+    const { docs } = await payload.find({
+      collection: 'products',
+      draft: false,
+      overrideAccess: false,
+      limit: 6,
+      pagination: false,
+      depth: 2,
+      where: {
+        id: {
+          in: productIDs,
+        },
+      },
+      populate: {
+        variants: {
+          priceInINR: true,
+        },
+      },
+    })
+
+    selectedProducts = docs as Product[]
+  }
 
   return (
     <section>
@@ -40,13 +73,15 @@ export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({ heading
           )}
         </div>
 
-        <div className="mt-10">
-          <CategoryCarousel />
-        </div>
-
-        {products.length > 0 && (
+        {selectedCategories.length > 0 && (
           <div className="mt-10">
-            <ProductMosaicGrid products={products as Product[]} />
+            <CategoryCarousel categories={selectedCategories} />
+          </div>
+        )}
+
+        {selectedProducts.length > 0 && (
+          <div className="mt-10">
+            <ProductMosaicGrid products={selectedProducts} />
           </div>
         )}
       </div>

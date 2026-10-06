@@ -10,8 +10,15 @@ import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
+type ProductWithReviewSummary = Product & {
+  reviewSummary?: {
+    average: number
+    total: number
+  }
+}
+
 type Props = {
-  product: Product
+  product: ProductWithReviewSummary
   eyebrow?: string | null
   showRating?: boolean | null
   showDescription?: boolean | null
@@ -83,7 +90,8 @@ export const FeaturedProduct: React.FC<Props> = ({
   const originalPrice =
     typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
 
-  const rating = 4.8
+  const rating = product.reviewSummary?.average ?? 0
+  const reviewCount = product.reviewSummary?.total ?? 0
 
   const disabled = useMemo(() => {
     const existingItem = cart?.items?.find((item) => {
@@ -199,16 +207,34 @@ export const FeaturedProduct: React.FC<Props> = ({
             </p>
           )}
 
-          {showRating && (
+          {showRating && reviewCount > 0 && (
             <div className="mb-5 flex items-center gap-2">
-              <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <Star key={index} className="h-4 w-4" fill="currentColor" />
-                ))}
+              <div
+                className="flex items-center gap-0.5"
+                aria-label={`${rating.toFixed(1)} out of 5 stars`}
+              >
+                {Array.from({ length: 5 }).map((_, index) => {
+                  const starNumber = index + 1
+                  const filled = starNumber <= Math.round(rating)
+
+                  return (
+                    <Star
+                      key={starNumber}
+                      className={`h-4 w-4 ${filled ? 'text-primary' : 'text-muted-foreground/30'}`}
+                      fill={filled ? 'currentColor' : 'none'}
+                    />
+                  )
+                })}
               </div>
 
-              <span className="text-sm text-muted-foreground">{rating}</span>
+              <span className="text-sm text-muted-foreground">
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
             </div>
+          )}
+
+          {showRating && reviewCount === 0 && (
+            <div className="mb-5 text-sm text-muted-foreground">No reviews yet</div>
           )}
 
           <Link href={`/products/${product.slug}`} className="group">

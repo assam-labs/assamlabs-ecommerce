@@ -9,6 +9,17 @@ export const FourLatestItems: Block = {
             type: 'text',
             defaultValue: 'Latest Products',
         },
+        {
+            name: 'products',
+            type: 'relationship',
+            relationTo: 'products',
+            hasMany: true,
+            maxRows: 5,
+            required: true,
+            admin: {
+                description: 'Select up to 5 products to display.',
+            },
+        },
     ],
 
     interfaceName: 'FourLatestItemsBlock',

@@ -119,7 +119,7 @@ export const ProductGridBlock: React.FC<ProductGridBlockProps> = async ({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5 lg:gap-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5 lg:gap-3">
           {resolvedProducts.map((product) => (
             <ProductGridItem4 key={product.id} product={product} />
           ))}

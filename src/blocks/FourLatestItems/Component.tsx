@@ -1,22 +1,50 @@
 import { ProductGridItem2 } from '@/components/ProductGridItem2'
-import type { FourLatestItemsBlock as FourLatestItemsBlockProps } from '@/payload-types'
+import type { FourLatestItemsBlock as FourLatestItemsBlockProps, Product } from '@/payload-types'
+import { addReviewSummariesToProducts } from '@/utilities/addReviewSummariesToProducts'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 
-export const FourLatestItemsBlock: React.FC<FourLatestItemsBlockProps> = async ({ heading }) => {
-  const payload = await getPayload({ config: configPromise })
+export const FourLatestItemsBlock: React.FC<FourLatestItemsBlockProps> = async ({
+  heading,
+  products,
+}) => {
+  if (!products?.length) return null
 
-  const { docs: products } = await payload.find({
+  const productIDs = products.map((product) => (typeof product === 'object' ? product.id : product))
+
+  const payload = await getPayload({
+    config: configPromise,
+  })
+
+  const { docs } = await payload.find({
     collection: 'products',
     draft: false,
     overrideAccess: false,
     limit: 5,
-    sort: '-createdAt',
-    depth: 1,
+    pagination: false,
+    depth: 2,
+    where: {
+      id: {
+        in: productIDs,
+      },
+    },
+    populate: {
+      variants: {
+        priceInINR: true,
+      },
+    },
   })
 
-  if (!products.length) return null
+  const productMap = new Map((docs as Product[]).map((product) => [product.id, product]))
+
+  const orderedProducts = productIDs
+    .map((id) => productMap.get(id))
+    .filter((product): product is Product => Boolean(product))
+
+  if (!orderedProducts.length) return null
+
+  const productsWithReviews = await addReviewSummariesToProducts(orderedProducts)
 
   return (
     <section className="bg-background">
@@ -43,8 +71,9 @@ export const FourLatestItemsBlock: React.FC<FourLatestItemsBlockProps> = async (
             </div>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-2 lg:grid-cols-5">
-          {products.map((product) => (
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {productsWithReviews.map((product) => (
             <ProductGridItem2 key={product.id} product={product} />
           ))}
         </div>

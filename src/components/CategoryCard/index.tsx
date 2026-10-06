@@ -14,7 +14,7 @@ export const CategoryCard: React.FC<Props> = ({ category }) => {
   return (
     <Link
       href={`/shop?category=${category.id}`}
-      className="group relative block aspect-[4/3] w-64 shrink-0 overflow-hidden rounded-lg border bg-card sm:w-72"
+      className="group relative block aspect-[4/3] w-[140px] shrink-0 overflow-hidden rounded-lg border bg-card sm:w-72"
     >
       {image && (
         <Media
@@ -24,9 +24,9 @@ export const CategoryCard: React.FC<Props> = ({ category }) => {
         />
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-4">
-        <div className="rounded-lg border bg-background/85 px-4 py-3 backdrop-blur-sm">
-          <h3 className="text-sm font-medium">{category.title}</h3>
+      <div className="absolute inset-x-0 bottom-0 p-2 sm:p-4">
+        <div className="rounded-lg border bg-background/85 px-2 py-1.5 backdrop-blur-sm sm:px-4 sm:py-3">
+          <h3 className="text-xs font-medium sm:text-sm">{category.title}</h3>
         </div>
       </div>
     </Link>

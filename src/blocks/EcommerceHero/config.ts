@@ -15,6 +15,26 @@ export const EcommerceHero: Block = {
             type: 'textarea',
             defaultValue: 'Explore our latest products and collections.',
         },
+        {
+            name: 'products',
+            type: 'relationship',
+            relationTo: 'products',
+            hasMany: true,
+            maxRows: 6,
+            admin: {
+                description: 'Select up to 6 products to display in this hero.',
+            },
+        },
+        {
+            name: 'categories',
+            type: 'relationship',
+            relationTo: 'categories',
+            hasMany: true,
+            maxRows: 6,
+            admin: {
+                description: 'Select up to 6 categories to display in this hero.',
+            },
+        },
     ],
 
     interfaceName: 'EcommerceHeroBlock',

@@ -1095,6 +1095,10 @@ export interface Form {
  */
 export interface FourLatestItemsBlock {
   heading?: string | null;
+  /**
+   * Select up to 5 products to display.
+   */
+  products: (number | Product)[];
   id?: string | null;
   blockName?: string | null;
   blockType: 'fourLatestItems';
@@ -1106,6 +1110,14 @@ export interface FourLatestItemsBlock {
 export interface EcommerceHeroBlock {
   heading: string;
   subheading?: string | null;
+  /**
+   * Select up to 6 products to display in this hero.
+   */
+  products?: (number | Product)[] | null;
+  /**
+   * Select up to 6 categories to display in this hero.
+   */
+  categories?: (number | Category)[] | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'ecommerceHero';
@@ -1777,6 +1789,7 @@ export interface FormBlockSelect<T extends boolean = true> {
  */
 export interface FourLatestItemsBlockSelect<T extends boolean = true> {
   heading?: T;
+  products?: T;
   id?: T;
   blockName?: T;
 }
@@ -1787,6 +1800,8 @@ export interface FourLatestItemsBlockSelect<T extends boolean = true> {
 export interface EcommerceHeroBlockSelect<T extends boolean = true> {
   heading?: T;
   subheading?: T;
+  products?: T;
+  categories?: T;
   id?: T;
   blockName?: T;
 }

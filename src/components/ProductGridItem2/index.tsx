@@ -11,8 +11,15 @@ import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
+type ProductWithReviewSummary = Partial<Product> & {
+  id: number
+  reviewSummary?: {
+    average: number
+    total: number
+  }
+}
 type Props = {
-  product: Product
+  product: ProductWithReviewSummary
 }
 
 export const ProductGridItem2: React.FC<Props> = ({ product }) => {
@@ -64,7 +71,8 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
   const originalPrice =
     typeof price === 'number' ? Math.round(price / 100 / (1 - discount / 100)) : null
 
-  const rating = 4.8
+  const rating = product.reviewSummary?.average ?? 0
+  const reviewCount = product.reviewSummary?.total ?? 0
 
   const disabled = useMemo(() => {
     const existingItem = cart?.items?.find((item) => {
@@ -153,8 +161,8 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
           )}
 
           {/* Top controls */}
-          <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-            <span className="inline-flex h-9 items-center rounded-full bg-primary px-3 text-xs font-semibold leading-none text-primary-foreground shadow-sm">
+          <div className="absolute inset-x-4 top-4 flex items-center">
+            <span className="hidden h-9 items-center rounded-full bg-primary px-3 text-xs font-semibold leading-none text-primary-foreground shadow-sm sm:inline-flex">
               {discount}% OFF
             </span>
 
@@ -167,7 +175,7 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
                 event.stopPropagation()
                 setIsWishlisted((value) => !value)
               }}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 shadow-sm backdrop-blur transition-all hover:scale-105"
+              className="ml-auto flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-border bg-background/90 shadow-sm backdrop-blur transition-all hover:scale-105"
             >
               <Heart
                 className="h-5 w-5 transition-all"
@@ -182,18 +190,31 @@ export const ProductGridItem2: React.FC<Props> = ({ product }) => {
       <div className="p-4 md:p-5">
         {/* Rating */}
         <div className="mb-2 flex items-center gap-2">
-          <div
-            className="flex items-center gap-0.5 text-sm"
-            aria-label={`${rating} out of 5 stars`}
-          >
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-          </div>
+          {reviewCount > 0 ? (
+            <>
+              <div
+                className="flex items-center gap-0.5 text-sm"
+                aria-label={`${rating.toFixed(1)} out of 5 stars`}
+              >
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span
+                    key={star}
+                    className={
+                      star <= Math.round(rating) ? 'text-primary' : 'text-muted-foreground/30'
+                    }
+                  >
+                    ★
+                  </span>
+                ))}
+              </div>
 
-          <span className="text-xs text-muted-foreground">{rating}</span>
+              <span className="text-xs text-muted-foreground">
+                {rating.toFixed(1)} ({reviewCount})
+              </span>
+            </>
+          ) : (
+            <span className="text-xs text-muted-foreground">No reviews yet</span>
+          )}
         </div>
 
         {/* Title */}

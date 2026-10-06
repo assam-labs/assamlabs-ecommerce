@@ -1,5 +1,6 @@
 import { FeaturedProduct as FeaturedProductComponent } from '@/components/FeaturedProduct'
 import type { Page, Product } from '@/payload-types'
+import { addReviewSummariesToProducts } from '@/utilities/addReviewSummariesToProducts'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
@@ -40,5 +41,7 @@ export const FeaturedProduct: React.FC<FeaturedProductBlockProps> = async ({
 
   if (!resolvedProduct) return null
 
-  return <FeaturedProductComponent product={resolvedProduct} {...props} />
+  const [productWithReview] = await addReviewSummariesToProducts([resolvedProduct])
+
+  return <FeaturedProductComponent product={productWithReview} {...props} />
 }
