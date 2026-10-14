@@ -66,6 +66,35 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   }
 }
 
+function lexicalToPlainText(value: unknown): string {
+  if (!value || typeof value !== 'object') return ''
+
+  const root = value as {
+    text?: string
+    type?: string
+    children?: unknown[]
+    root?: unknown
+  }
+
+  if (typeof root.text === 'string') return root.text
+
+  const node = root.root ?? root
+  if (node !== root) return lexicalToPlainText(node)
+
+  const text = (root.children ?? [])
+    .map((child) => {
+      const item = child as { type?: string; text?: string; children?: unknown[] }
+      const content = lexicalToPlainText(child)
+
+      return ['paragraph', 'heading', 'tablecell', 'listitem'].includes(item.type ?? '')
+        ? `${content} `
+        : content
+    })
+    .join('')
+
+  return text.replace(/\s+/g, ' ').trim()
+}
+
 export default async function ProductPage({ params, searchParams }: Args) {
   const { slug } = await params
   const resolvedSearchParams = await searchParams
@@ -135,19 +164,124 @@ export default async function ProductPage({ params, searchParams }: Args) {
     }, price)
   }
 
-  const productJsonLd = {
-    name: product.title,
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    description: product.description,
-    image: metaImage?.url,
-    offers: {
-      '@type': 'AggregateOffer',
-      availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      price: price,
-      priceCurrency: 'INR',
-    },
+  const siteUrl = process.env.NEXT_PUBLIC_SERVER_URL
+
+  const productUrl = siteUrl ? new URL(`/products/${product.slug}`, siteUrl).toString() : undefined
+
+  const images = [metaImage?.url, ...gallery.map((item) => item.image?.url)]
+    .filter((url): url is string => Boolean(url))
+    .map((url) => {
+      if (/^https?:\/\//i.test(url)) return url
+      return siteUrl ? new URL(url, siteUrl).toString() : undefined
+    })
+    .filter((url): url is string => Boolean(url))
+
+  const variantPrices = product.enableVariants
+    ? (product.variants?.docs ?? [])
+        .filter(
+          (variant): variant is Product =>
+            typeof variant === 'object' &&
+            typeof variant.priceInINR === 'number' &&
+            variant.priceInINR > 0,
+        )
+        .map((variant) => variant.priceInINR / 100)
+    : []
+
+  const prices = variantPrices.length
+    ? variantPrices
+    : typeof price === 'number'
+      ? [price / 100]
+      : []
+
+  const productRecord = product as Product & {
+    sku?: string | null
+    brand?: string | { name?: string } | null
   }
+
+  const brandName =
+    typeof productRecord.brand === 'string' ? productRecord.brand : productRecord.brand?.name
+
+  const variantRecords = (product.enableVariants ? (product.variants?.docs ?? []) : []).filter(
+    (variant): variant is NonNullable<typeof variant> & Record<string, unknown> =>
+      typeof variant === 'object' && variant !== null,
+  )
+
+  const variants = variantRecords.flatMap((variant) => {
+    const rawPrice = variant.priceInINR
+
+    if (typeof rawPrice !== 'number' || rawPrice <= 0) return []
+
+    const variantUrl =
+      productUrl && variant.id != null
+        ? `${productUrl}?variant=${encodeURIComponent(String(variant.id))}`
+        : productUrl
+
+    return [
+      {
+        '@type': 'Product',
+        name:
+          typeof variant.title === 'string' ? `${product.title} - ${variant.title}` : product.title,
+        ...(variantUrl ? { url: variantUrl } : {}),
+        ...(typeof variant.sku === 'string' ? { sku: variant.sku } : {}),
+        image: images,
+        offers: {
+          '@type': 'Offer',
+          price: (rawPrice / 100).toFixed(2),
+          priceCurrency: 'INR',
+          availability:
+            typeof variant.inventory === 'number' && variant.inventory > 0
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+          ...(variantUrl ? { url: variantUrl } : {}),
+        },
+      },
+    ]
+  })
+
+  const commonSchema = {
+    name: product.title,
+    ...(productUrl ? { url: productUrl } : {}),
+    ...(lexicalToPlainText(product.description).trim()
+      ? { description: lexicalToPlainText(product.description).trim() }
+      : {}),
+    ...(images.length ? { image: [...new Set(images)] } : {}),
+    ...(reviewSummary.total > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(reviewSummary.average.toFixed(2)),
+            reviewCount: reviewSummary.total,
+          },
+        }
+      : {}),
+  }
+
+  const productJsonLd =
+    product.enableVariants && variants.length > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'ProductGroup',
+          ...commonSchema,
+          productGroupID: String(product.id),
+          hasVariant: variants,
+        }
+      : {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          ...commonSchema,
+          offers: {
+            '@type': 'Offer',
+            price:
+              typeof product.priceInINR === 'number'
+                ? (product.priceInINR / 100).toFixed(2)
+                : undefined,
+            priceCurrency: 'INR',
+            availability: hasStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            ...(productUrl ? { url: productUrl } : {}),
+          },
+        }
+
+  console.dir(productJsonLd, { depth: null })
 
   const relatedProducts =
     product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
