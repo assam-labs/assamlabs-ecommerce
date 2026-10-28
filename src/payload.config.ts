@@ -21,7 +21,9 @@ import {
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+import { PickupAddresses } from './collections/PickupAddresses'
 import { Posts } from './collections/Posts'
+import { SiteSettings } from './globals/SiteSettings.tsSiteSettings'
 import { plugins } from './plugins'
 
 
@@ -41,7 +43,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, Reviews, Posts],
+  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
@@ -91,7 +93,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer],
+  globals: [Header, Footer, SiteSettings],
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

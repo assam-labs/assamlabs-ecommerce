@@ -149,6 +149,48 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           fields: [
             ...defaultCollection.fields,
+
+            {
+              name: 'weight',
+              type: 'number',
+              min: 0,
+              label: 'Weight (g)',
+              admin: {
+                description: 'Shipping weight in grams. Used when variants are disabled.',
+                condition: (data) => data?.enableVariants !== true,
+              },
+            },
+            {
+              name: 'length',
+              type: 'number',
+              min: 0,
+              label: 'Length (cm)',
+              admin: {
+                description: 'Packaged length in centimetres.',
+                condition: (data) => data?.enableVariants !== true,
+              },
+            },
+            {
+              name: 'width',
+              type: 'number',
+              min: 0,
+              label: 'Width (cm)',
+              admin: {
+                description: 'Packaged width in centimetres.',
+                condition: (data) => data?.enableVariants !== true,
+              },
+            },
+            {
+              name: 'height',
+              type: 'number',
+              min: 0,
+              label: 'Height (cm)',
+              admin: {
+                description: 'Packaged height in centimetres.',
+                condition: (data) => data?.enableVariants !== true,
+              },
+            },
+
             {
               name: 'subtitle',
               type: 'text',

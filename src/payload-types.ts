@@ -78,6 +78,7 @@ export interface Config {
     media: Media;
     reviews: Review;
     posts: Post;
+    pickupAddresses: PickupAddress;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -113,6 +114,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
+    pickupAddresses: PickupAddressesSelect<false> | PickupAddressesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -135,10 +137,12 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -308,6 +312,22 @@ export interface Product {
   priceInINR?: number | null;
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
+  /**
+   * Shipping weight in grams. Used when variants are disabled.
+   */
+  weight?: number | null;
+  /**
+   * Packaged length in centimetres.
+   */
+  length?: number | null;
+  /**
+   * Packaged width in centimetres.
+   */
+  width?: number | null;
+  /**
+   * Packaged height in centimetres.
+   */
+  height?: number | null;
   subtitle?: string | null;
   discountPercentage?: number | null;
   offers?:
@@ -1183,6 +1203,22 @@ export interface Variant {
   priceInINR?: number | null;
   priceInUSDEnabled?: boolean | null;
   priceInUSD?: number | null;
+  /**
+   * Shipping weight of this specific variant in grams.
+   */
+  weight?: number | null;
+  /**
+   * Packaged length in centimetres.
+   */
+  length?: number | null;
+  /**
+   * Packaged width in centimetres.
+   */
+  width?: number | null;
+  /**
+   * Packaged height in centimetres.
+   */
+  height?: number | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1365,6 +1401,30 @@ export interface Post {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pickupAddresses".
+ */
+export interface PickupAddress {
+  id: number;
+  /**
+   * For example, Guwahati Warehouse.
+   */
+  name: string;
+  contactName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string | null;
+  city: string;
+  state: string;
+  /**
+   * Enter the 6-digit Indian postal PIN code.
+   */
+  pincode: string;
+  country: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1427,6 +1487,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'posts';
         value: number | Post;
+      } | null)
+    | ({
+        relationTo: 'pickupAddresses';
+        value: number | PickupAddress;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1901,6 +1965,23 @@ export interface PostsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pickupAddresses_select".
+ */
+export interface PickupAddressesSelect<T extends boolean = true> {
+  name?: T;
+  contactName?: T;
+  phone?: T;
+  addressLine1?: T;
+  addressLine2?: T;
+  city?: T;
+  state?: T;
+  pincode?: T;
+  country?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2081,6 +2162,10 @@ export interface VariantsSelect<T extends boolean = true> {
   priceInINR?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  weight?: T;
+  length?: T;
+  width?: T;
+  height?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -2145,6 +2230,10 @@ export interface ProductsSelect<T extends boolean = true> {
   priceInINR?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  weight?: T;
+  length?: T;
+  width?: T;
+  height?: T;
   subtitle?: T;
   discountPercentage?: T;
   offers?:
@@ -2372,6 +2461,19 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Select the default address used as the shipment origin when a product has no specific pickup address.
+   */
+  defaultPickupAddress: number | PickupAddress;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2412,6 +2514,16 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  defaultPickupAddress?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

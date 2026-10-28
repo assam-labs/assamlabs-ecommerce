@@ -27,6 +27,8 @@ import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce
 import { toast } from 'sonner'
 import { GoogleLoginButton } from '../auth/GoogleLoginButton'
 
+import { ShippingOptions, type SelectedShippingOption } from '@/components/checkout/ShippingOptions'
+
 const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
 const stripe = loadStripe(apiKey)
 
@@ -49,7 +51,11 @@ export const CheckoutPage: React.FC = () => {
   const [billingAddressSameAsShipping, setBillingAddressSameAsShipping] = useState(true)
   const [isProcessingPayment, setProcessingPayment] = useState(false)
 
+  const [selectedShipping, setSelectedShipping] = useState<SelectedShippingOption | null>(null)
+
   const cartIsEmpty = !cart || !cart.items || !cart.items.length
+
+  const effectiveShippingAddress = billingAddressSameAsShipping ? billingAddress : shippingAddress
 
   const canGoToPayment = Boolean(
     (email || user) && billingAddress && (billingAddressSameAsShipping || shippingAddress),
@@ -280,6 +286,32 @@ export const CheckoutPage: React.FC = () => {
           </>
         )}
 
+        {!billingAddressSameAsShipping && (
+          <>{/* Your existing shipping address UI remains unchanged */}</>
+        )}
+
+        {effectiveShippingAddress && (
+          <ShippingOptions
+            destinationPincode={effectiveShippingAddress.postalCode}
+            items={(cart?.items ?? []).flatMap((item) => {
+              if (typeof item.product !== 'object' || !item.product) {
+                return []
+              }
+
+              const variant = item.variant && typeof item.variant === 'object' ? item.variant : null
+
+              return [
+                {
+                  productId: item.product.id,
+                  variantId: variant?.id ?? null,
+                  quantity: item.quantity ?? 1,
+                },
+              ]
+            })}
+            onSelectionChange={setSelectedShipping}
+          />
+        )}
+
         {!paymentData && (
           <Button
             className="self-start"
@@ -377,12 +409,12 @@ export const CheckoutPage: React.FC = () => {
               if (!quantity) return null
 
               let image = gallery?.[0]?.image || meta?.image
-              let price = product?.priceInUSD
+              let price = product?.priceInINR
 
               const isVariant = Boolean(variant) && typeof variant === 'object'
 
               if (isVariant) {
-                price = variant?.priceInUSD
+                price = variant?.priceInINR
 
                 const imageVariant = product.gallery?.find((item) => {
                   if (!item.variantOption) return false
@@ -440,9 +472,30 @@ export const CheckoutPage: React.FC = () => {
             return null
           })}
           <hr />
-          <div className="flex justify-between items-center gap-2">
-            <span className="uppercase">Total</span>{' '}
-            <Price className="text-3xl font-medium" amount={cart.subtotal || 0} />
+          <div className="space-y-3 border-t pt-4">
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">Subtotal</span>
+              <Price amount={cart.subtotal || 0} />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">Shipping</span>
+              {selectedShipping ? (
+                <Price amount={selectedShipping.rate * 100} />
+              ) : (
+                <span className="text-muted-foreground">Not selected</span>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t pt-4">
+              <span className="text-base font-semibold">Grand total</span>
+              <Price
+                className="text-2xl font-semibold tracking-tight"
+                amount={
+                  (cart.subtotal || 0) + (selectedShipping?.rate ? selectedShipping.rate * 100 : 0)
+                }
+              />
+            </div>
           </div>
         </div>
       )}
