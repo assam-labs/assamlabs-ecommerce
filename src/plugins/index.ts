@@ -5,8 +5,7 @@ import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { Plugin } from 'payload'
 
-import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
-
+// import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
 import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
 import { adminOrPublishedStatus } from '@/access/adminOrPublishedStatus'
 import { customerOnlyFieldAccess } from '@/access/customerOnlyFieldAccess'
@@ -15,6 +14,7 @@ import { isDocumentOwner } from '@/access/isDocumentOwner'
 import { Media } from '@/collections/Media'
 import { ProductsCollection } from '@/collections/Products'
 import { Page, Product } from '@/payload-types'
+import { razorpayAdapter } from '@/payments/razorpayAdapter'
 import { getServerSideURL } from '@/utilities/getURL'
 import { s3Storage } from '@payloadcms/storage-s3'
 
@@ -148,12 +148,20 @@ export const plugins: Plugin[] = [
         ],
       }),
     },
+    // payments: {
+    //   paymentMethods: [
+    //     stripeAdapter({
+    //       secretKey: process.env.STRIPE_SECRET_KEY!,
+    //       publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+    //       webhookSecret: process.env.STRIPE_WEBHOOKS_SIGNING_SECRET!,
+    //     }),
+    //   ],
+    // },
     payments: {
       paymentMethods: [
-        stripeAdapter({
-          secretKey: process.env.STRIPE_SECRET_KEY!,
-          publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
-          webhookSecret: process.env.STRIPE_WEBHOOKS_SIGNING_SECRET!,
+        razorpayAdapter({
+          keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
+          keySecret: process.env.RAZORPAY_KEY_SECRET!,
         }),
       ],
     },

@@ -1238,10 +1238,10 @@ export interface Transaction {
         id?: string | null;
       }[]
     | null;
-  paymentMethod?: 'stripe' | null;
-  stripe?: {
-    customerID?: string | null;
-    paymentIntentID?: string | null;
+  paymentMethod?: 'razorpay' | null;
+  razorpay?: {
+    orderID?: string | null;
+    paymentID?: string | null;
   };
   billingAddress?: {
     title?: string | null;
@@ -2340,11 +2340,11 @@ export interface TransactionsSelect<T extends boolean = true> {
         id?: T;
       };
   paymentMethod?: T;
-  stripe?:
+  razorpay?:
     | T
     | {
-        customerID?: T;
-        paymentIntentID?: T;
+        orderID?: T;
+        paymentID?: T;
       };
   billingAddress?:
     | T

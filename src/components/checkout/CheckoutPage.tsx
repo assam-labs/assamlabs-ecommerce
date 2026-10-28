@@ -7,44 +7,53 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
-import { useTheme } from '@/providers/Theme'
-import { Elements } from '@stripe/react-stripe-js'
-import { loadStripe } from '@stripe/stripe-js'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { Suspense, useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 
 import { AddressItem } from '@/components/addresses/AddressItem'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
-import { CheckoutForm } from '@/components/forms/CheckoutForm'
 import { FormItem } from '@/components/forms/FormItem'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { Checkbox } from '@/components/ui/checkbox'
-import { cssVariables } from '@/cssVariables'
 import { Address } from '@/payload-types'
 import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
+import Script from 'next/script'
 import { toast } from 'sonner'
 import { GoogleLoginButton } from '../auth/GoogleLoginButton'
 
 import { ShippingOptions, type SelectedShippingOption } from '@/components/checkout/ShippingOptions'
 
-const apiKey = `${process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}`
-const stripe = loadStripe(apiKey)
+type RazorpayResponse = {
+  razorpay_payment_id: string
+  razorpay_order_id: string
+  razorpay_signature: string
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void
+      on: (event: string, callback: (response: unknown) => void) => void
+    }
+  }
+}
 
 export const CheckoutPage: React.FC = () => {
   const { user } = useAuth()
   const router = useRouter()
   const { cart } = useCart()
   const [error, setError] = useState<null | string>(null)
-  const { theme } = useTheme()
+  const { clearCart } = useCart()
+
   /**
    * State to manage the email input for guest checkout.
    */
   const [email, setEmail] = useState('')
   const [emailEditable, setEmailEditable] = useState(true)
-  const [paymentData, setPaymentData] = useState<null | Record<string, unknown>>(null)
-  const { initiatePayment } = usePayments()
+  const { initiatePayment, confirmOrder } = usePayments()
+  const [razorpayLoaded, setRazorpayLoaded] = useState(false)
   const { addresses } = useAddresses()
   const [shippingAddress, setShippingAddress] = useState<Partial<Address>>()
   const [billingAddress, setBillingAddress] = useState<Partial<Address>>()
@@ -92,36 +101,122 @@ export const CheckoutPage: React.FC = () => {
     }
   }
 
-  const initiatePaymentIntent = useCallback(
-    async (paymentID: string) => {
-      try {
-        const paymentData = (await initiatePayment(paymentID, {
-          additionalData: {
-            ...(email ? { customerEmail: email } : {}),
-            billingAddress,
-            shippingAddress: billingAddressSameAsShipping ? billingAddress : shippingAddress,
-          },
-        })) as Record<string, unknown>
+  const initiatePaymentIntent = useCallback(async () => {
+    setError(null)
+    setProcessingPayment(true)
 
-        if (paymentData) {
-          setPaymentData(paymentData)
-        }
-      } catch (error) {
-        const errorData = error instanceof Error ? JSON.parse(error.message) : {}
-        let errorMessage = 'An error occurred while initiating payment.'
-
-        if (errorData?.cause?.code === 'OutOfStock') {
-          errorMessage = 'One or more items in your cart are out of stock.'
-        }
-
-        setError(errorMessage)
-        toast.error(errorMessage)
+    try {
+      const paymentData = (await initiatePayment('razorpay', {
+        additionalData: {
+          ...(email ? { customerEmail: email } : {}),
+          billingAddress,
+          shippingAddress: billingAddressSameAsShipping ? billingAddress : shippingAddress,
+        },
+      })) as {
+        keyId: string
+        orderID: string
+        amount: number
+        currency: string
+        transactionID: string | number
       }
-    },
-    [billingAddress, billingAddressSameAsShipping, shippingAddress],
-  )
 
-  if (!stripe) return null
+      if (!window.Razorpay) {
+        throw new Error('Razorpay Checkout has not loaded. Please try again.')
+      }
+
+      const razorpay = new window.Razorpay({
+        key: paymentData.keyId,
+        order_id: paymentData.orderID,
+        amount: paymentData.amount,
+        currency: paymentData.currency,
+        name: 'Assam Labs Store',
+        description: 'Order payment',
+        prefill: {
+          email: email || user?.email || '',
+        },
+        handler: async (response: unknown) => {
+          const payment = response as RazorpayResponse
+
+          try {
+            const result = await confirmOrder('razorpay', {
+              additionalData: {
+                ...payment,
+                customerEmail: email || user?.email,
+              },
+            })
+
+            if (result && typeof result === 'object' && 'orderID' in result && result.orderID) {
+              await clearCart()
+              const queryParams = new URLSearchParams()
+
+              const accessToken =
+                'accessToken' in result && typeof result.accessToken === 'string'
+                  ? result.accessToken
+                  : ''
+
+              if (email || user?.email) {
+                queryParams.set('email', email || user?.email || '')
+              }
+
+              if (accessToken) {
+                queryParams.set('accessToken', accessToken)
+              }
+
+              queryParams.set('orderID', String(result.orderID))
+
+              setProcessingPayment(false)
+
+              router.replace(`/checkout/confirm-order?${queryParams.toString()}`)
+            } else {
+              throw new Error('Payment succeeded, but the order could not be confirmed.')
+            }
+          } catch (confirmationError) {
+            const message =
+              confirmationError instanceof Error
+                ? confirmationError.message
+                : 'Payment confirmation failed.'
+
+            setProcessingPayment(false)
+            setError(message)
+            toast.error(message)
+          }
+        },
+        modal: {
+          ondismiss: () => setProcessingPayment(false),
+        },
+      })
+
+      razorpay.open()
+    } catch (paymentError) {
+      let errorMessage = 'An error occurred while initiating payment.'
+
+      if (paymentError instanceof Error) {
+        try {
+          const parsed = JSON.parse(paymentError.message)
+          if (parsed?.cause?.code === 'OutOfStock') {
+            errorMessage = 'One or more items in your cart are out of stock.'
+          } else {
+            errorMessage = parsed?.message || paymentError.message
+          }
+        } catch {
+          errorMessage = paymentError.message
+        }
+      }
+
+      setProcessingPayment(false)
+      setError(errorMessage)
+      toast.error(errorMessage)
+    }
+  }, [
+    initiatePayment,
+    confirmOrder,
+    email,
+    user,
+    billingAddress,
+    billingAddressSameAsShipping,
+    shippingAddress,
+    router,
+  ])
 
   if (cartIsEmpty && isProcessingPayment) {
     return (
@@ -138,13 +233,18 @@ export const CheckoutPage: React.FC = () => {
     return (
       <div className="prose dark:prose-invert py-12 w-full items-center">
         <p>Your cart is empty.</p>
-        <Link href="/search">Continue shopping?</Link>
+        <Link href="/shop">Continue shopping?</Link>
       </div>
     )
   }
 
   return (
     <div className="flex flex-col items-stretch justify-stretch my-8 md:flex-row grow gap-10 md:gap-6 lg:gap-8">
+      <Script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        strategy="afterInteractive"
+        onReady={() => setRazorpayLoaded(true)}
+      />
       <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
         <h2 className="font-medium text-3xl">Contact</h2>
         {!user && (
@@ -212,7 +312,7 @@ export const CheckoutPage: React.FC = () => {
               actions={
                 <Button
                   variant={'outline'}
-                  disabled={Boolean(paymentData)}
+                  disabled={isProcessingPayment}
                   onClick={(e) => {
                     e.preventDefault()
                     setBillingAddress(undefined)
@@ -240,7 +340,7 @@ export const CheckoutPage: React.FC = () => {
           <Checkbox
             id="shippingTheSameAsBilling"
             checked={billingAddressSameAsShipping}
-            disabled={Boolean(paymentData || (!user && (!email || Boolean(emailEditable))))}
+            disabled={isProcessingPayment || (!user && (!email || Boolean(emailEditable)))}
             onCheckedChange={(state) => {
               setBillingAddressSameAsShipping(state as boolean)
             }}
@@ -256,7 +356,7 @@ export const CheckoutPage: React.FC = () => {
                   actions={
                     <Button
                       variant={'outline'}
-                      disabled={Boolean(paymentData)}
+                      disabled={isProcessingPayment}
                       onClick={(e) => {
                         e.preventDefault()
                         setShippingAddress(undefined)
@@ -312,27 +412,13 @@ export const CheckoutPage: React.FC = () => {
           />
         )}
 
-        {!paymentData && (
-          <Button
-            className="self-start"
-            disabled={!canGoToPayment}
-            onClick={(e) => {
-              e.preventDefault()
-              void initiatePaymentIntent('stripe')
-            }}
-          >
-            Go to payment
-          </Button>
-        )}
-
-        {!paymentData?.['clientSecret'] && error && (
+        {error && (
           <div className="my-8">
             <Message error={error} />
-
             <Button
               onClick={(e) => {
                 e.preventDefault()
-                router.refresh()
+                setError(null)
               }}
               variant="default"
             >
@@ -341,57 +427,16 @@ export const CheckoutPage: React.FC = () => {
           </div>
         )}
 
-        <Suspense fallback={<React.Fragment />}>
-          {/* @ts-ignore */}
-          {paymentData && paymentData?.['clientSecret'] && (
-            <div className="pb-16">
-              <h2 className="font-medium text-3xl">Payment</h2>
-              {error && <p>{`Error: ${error}`}</p>}
-              <Elements
-                options={{
-                  appearance: {
-                    theme: 'stripe',
-                    variables: {
-                      borderRadius: '6px',
-                      colorPrimary: '#858585',
-                      gridColumnSpacing: '20px',
-                      gridRowSpacing: '20px',
-                      colorBackground: theme === 'dark' ? '#0a0a0a' : cssVariables.colors.base0,
-                      colorDanger: cssVariables.colors.error500,
-                      colorDangerText: cssVariables.colors.error500,
-                      colorIcon:
-                        theme === 'dark' ? cssVariables.colors.base0 : cssVariables.colors.base1000,
-                      colorText: theme === 'dark' ? '#858585' : cssVariables.colors.base1000,
-                      colorTextPlaceholder: '#858585',
-                      fontFamily: 'Geist, sans-serif',
-                      fontSizeBase: '16px',
-                      fontWeightBold: '600',
-                      fontWeightNormal: '500',
-                      spacingUnit: '4px',
-                    },
-                  },
-                  clientSecret: paymentData['clientSecret'] as string,
-                }}
-                stripe={stripe}
-              >
-                <div className="flex flex-col gap-8">
-                  <CheckoutForm
-                    customerEmail={email}
-                    billingAddress={billingAddress}
-                    setProcessingPayment={setProcessingPayment}
-                  />
-                  <Button
-                    variant="ghost"
-                    className="self-start"
-                    onClick={() => setPaymentData(null)}
-                  >
-                    Cancel payment
-                  </Button>
-                </div>
-              </Elements>
-            </div>
-          )}
-        </Suspense>
+        <Button
+          className="self-start"
+          disabled={!canGoToPayment || !razorpayLoaded || isProcessingPayment}
+          onClick={(e) => {
+            e.preventDefault()
+            void initiatePaymentIntent()
+          }}
+        >
+          {isProcessingPayment ? 'Processing...' : 'Pay with Razorpay'}
+        </Button>
       </div>
 
       {!cartIsEmpty && (

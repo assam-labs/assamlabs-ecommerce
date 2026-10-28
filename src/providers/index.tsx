@@ -1,6 +1,7 @@
 import { AuthProvider } from '@/providers/Auth'
 import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
-import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
+// import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
+import { razorpayAdapterClient } from '@/payments/razorpayAdapterClient'
 import React from 'react'
 
 import { SonnerProvider } from '@/providers/Sonner'
@@ -51,11 +52,13 @@ export const Providers: React.FC<{
                 },
               },
             }}
-            paymentMethods={[
-              stripeAdapterClient({
-                publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
-              }),
-            ]}
+            // paymentMethods={[
+            //   stripeAdapterClient({
+            //     publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '',
+            //   }),
+            // ]}
+
+            paymentMethods={[razorpayAdapterClient()]}
           >
             {children}
           </EcommerceProvider>
