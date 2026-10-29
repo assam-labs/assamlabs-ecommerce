@@ -1,3 +1,4 @@
+
 import type {
     PaymentAdapter,
     PaymentAdapterArgs,
@@ -111,7 +112,7 @@ export const razorpayAdapter = ({
                 throw new Error('A valid customer email is required.')
             }
 
-            // Fetch the cart from the database with access controls enabled.
+            // Fetch the cart from the database.
             const trustedCart = await req.payload.findByID({
                 collection: 'carts',
                 id: cart.id,
@@ -132,8 +133,8 @@ export const razorpayAdapter = ({
                 throw new Error('The cart currency must be INR.')
             }
 
-            // Recalculate the subtotal using current database prices.
-            // Prices are stored in paise (e.g. 49900 = ₹499).
+            // Recalculate prices from the database.
+            // Prices are stored in paise: 49900 = ₹499.
             let calculatedSubtotal = 0
 
             for (const item of trustedCart.items) {
@@ -165,7 +166,9 @@ export const razorpayAdapter = ({
                     price = variant.priceInINR
                 } else {
                     if (!item.product) {
-                        throw new Error('A cart item is missing its product.')
+                        throw new Error(
+                            'A cart item is missing its product.',
+                        )
                     }
 
                     const productID =
@@ -201,7 +204,6 @@ export const razorpayAdapter = ({
                 }
             }
 
-            // Detect a stale or inconsistent cart subtotal.
             if (
                 typeof trustedCart.subtotal !== 'number' ||
                 trustedCart.subtotal !== calculatedSubtotal
@@ -216,7 +218,9 @@ export const razorpayAdapter = ({
 
             const flattenedCart = trustedCart.items.map((item) => {
                 if (!item.product) {
-                    throw new Error('A cart item is missing its product.')
+                    throw new Error(
+                        'A cart item is missing its product.',
+                    )
                 }
 
                 const productID =
@@ -252,7 +256,11 @@ export const razorpayAdapter = ({
             for (const field of ADDRESS_FIELDS) {
                 const value = shippingAddress?.[field]
 
-                if (value !== undefined && value !== null && value !== '') {
+                if (
+                    value !== undefined &&
+                    value !== null &&
+                    value !== ''
+                ) {
                     const stringValue = String(value)
 
                     if (stringValue.length > 256) {
@@ -265,13 +273,13 @@ export const razorpayAdapter = ({
                 }
             }
 
-            // Razorpay expects the amount in paise.
-            const razorpayOrder = (await razorpay.orders.create({
-                amount: subtotal,
-                currency: 'INR',
-                receipt: `r_${randomUUID().replace(/-/g, '').slice(0, 20)}`,
-                notes,
-            })) as unknown as CreatedRazorpayOrder
+            const razorpayOrder =
+                (await razorpay.orders.create({
+                    amount: subtotal,
+                    currency: 'INR',
+                    receipt: `r_${randomUUID().replace(/-/g, '').slice(0, 20)}`,
+                    notes,
+                })) as unknown as CreatedRazorpayOrder
 
             const transaction = await req.payload.create({
                 collection: 'transactions',
@@ -303,7 +311,11 @@ export const razorpayAdapter = ({
             }
         },
 
-        confirmOrder: async ({ data, req }) => {
+        confirmOrder: async ({
+            data,
+            req,
+            finalizeOrder,
+        }) => {
             const paymentID = data.razorpay_payment_id
             const orderID = data.razorpay_order_id
             const signature = data.razorpay_signature
@@ -313,22 +325,43 @@ export const razorpayAdapter = ({
                 typeof orderID !== 'string' ||
                 typeof signature !== 'string'
             ) {
-                throw new Error('Razorpay payment details are incomplete.')
+                throw new Error(
+                    'Razorpay payment details are incomplete.',
+                )
             }
 
             if (!keySecret) {
                 throw new Error('Razorpay credentials are missing.')
             }
 
-            const expectedSignature = createHmac('sha256', keySecret)
+            // Verify the Razorpay signature using the server secret.
+            const expectedSignature = createHmac(
+                'sha256',
+                keySecret,
+            )
                 .update(`${orderID}|${paymentID}`)
                 .digest()
 
-            const receivedSignature = Buffer.from(signature, 'hex')
+            let receivedSignature: Buffer
+
+            try {
+                if (!/^[a-f0-9]{64}$/i.test(signature)) {
+                    throw new Error('Invalid signature format.')
+                }
+
+                receivedSignature = Buffer.from(signature, 'hex')
+            } catch {
+                throw new Error(
+                    'Razorpay payment signature verification failed.',
+                )
+            }
 
             if (
                 receivedSignature.length !== expectedSignature.length ||
-                !timingSafeEqual(receivedSignature, expectedSignature)
+                !timingSafeEqual(
+                    receivedSignature,
+                    expectedSignature,
+                )
             ) {
                 throw new Error(
                     'Razorpay payment signature verification failed.',
@@ -337,13 +370,17 @@ export const razorpayAdapter = ({
 
             const razorpay = getClient()
 
+            // Find the canonical Payload transaction for this Razorpay order.
             const result = await req.payload.find({
                 collection: 'transactions',
                 where: {
-                    'razorpay.orderID': { equals: orderID },
+                    'razorpay.orderID': {
+                        equals: orderID,
+                    },
                 },
                 limit: 1,
                 depth: 0,
+                overrideAccess: true,
                 req,
             })
 
@@ -355,25 +392,30 @@ export const razorpayAdapter = ({
                 )
             }
 
-            if (transaction.status === 'succeeded' && transaction.order) {
-                const existingOrderID =
-                    typeof transaction.order === 'object'
-                        ? transaction.order.id
-                        : transaction.order
-
-                return {
-                    message: 'Order already confirmed.',
-                    orderID: existingOrderID,
-                    transactionID: transaction.id,
-                } as Awaited<ReturnType<NonNullable<PaymentAdapter['confirmOrder']>>>
-            }
-
-            if (transaction.status !== 'pending') {
+            if (
+                transaction.status !== 'pending' &&
+                transaction.status !== 'processing' &&
+                transaction.status !== 'succeeded'
+            ) {
                 throw new Error(
                     `Cannot confirm a transaction with status "${transaction.status}".`,
                 )
             }
 
+            const transactionAmount = transaction.amount
+
+            if (
+                typeof transactionAmount !== 'number' ||
+                !Number.isSafeInteger(transactionAmount) ||
+                transactionAmount <= 0 ||
+                transaction.currency?.toUpperCase() !== 'INR'
+            ) {
+                throw new Error(
+                    'The stored transaction amount or currency is invalid.',
+                )
+            }
+
+            // Always verify with Razorpay, including on confirmation retries.
             const [payment, razorpayOrder] = await Promise.all([
                 razorpay.payments.fetch(paymentID),
                 razorpay.orders.fetch(orderID),
@@ -390,19 +432,12 @@ export const razorpayAdapter = ({
                 razorpayOrder.status !== 'paid'
             ) {
                 throw new Error(
-                    'Razorpay payment does not match the transaction.',
+                    'Razorpay payment does not match the stored transaction.',
                 )
             }
 
+            // Recover the address saved when the Razorpay order was created.
             const notes = razorpayOrder.notes ?? {}
-            const cartID = notes.cartID
-
-            if (!cartID) {
-                throw new Error(
-                    'Cart ID was not found in the Razorpay order.',
-                )
-            }
-
             const shippingAddress: Record<string, string> = {}
 
             for (const field of ADDRESS_FIELDS) {
@@ -414,16 +449,22 @@ export const razorpayAdapter = ({
             }
 
             const customer =
-                transaction.customer && typeof transaction.customer === 'object'
+                transaction.customer &&
+                    typeof transaction.customer === 'object'
                     ? transaction.customer.id
                     : transaction.customer
 
             const customerEmail =
                 transaction.customerEmail || data.customerEmail
 
-            const order = await req.payload.create({
-                collection: 'orders',
-                data: {
+            // IMPORTANT:
+            // Do not create the order, mark the cart purchased,
+            // decrement inventory, or change transaction status here.
+            // Payload's finalizeOrder handles those operations atomically
+            // and protects against duplicate/concurrent confirmations.
+            const order = await finalizeOrder({
+                transactionID: transaction.id,
+                orderData: {
                     amount: transaction.amount,
                     currency: 'INR',
                     ...(customer
@@ -434,42 +475,25 @@ export const razorpayAdapter = ({
                     items: transaction.items,
                     shippingAddress,
                     status: 'processing',
-                    transactions: [transaction.id],
                 },
-                req,
             })
 
-            await req.payload.update({
-                collection: 'carts',
-                id: Number(cartID),
-                data: {
-                    purchasedAt: new Date().toISOString(),
-                },
-                req,
-            })
+            const confirmedOrderID = order.id
 
-            await req.payload.update({
-                collection: 'transactions',
-                id: transaction.id,
-                data: {
-                    order: order.id,
-                    status: 'succeeded',
-                    razorpay: {
-                        orderID,
-                        paymentID,
-                    },
-                },
-                req,
-            })
+            if (typeof confirmedOrderID !== 'number') {
+                throw new Error('Order confirmation returned an invalid order ID.')
+            }
 
             return {
-                message: 'Payment verified and order created.',
-                orderID: order.id,
+                message: 'Payment verified and order confirmed.',
+                orderID: confirmedOrderID,
                 transactionID: transaction.id,
-                ...(order.accessToken
+                ...(typeof order.accessToken === 'string'
                     ? { accessToken: order.accessToken }
                     : {}),
             }
+
+
         },
     }
 }

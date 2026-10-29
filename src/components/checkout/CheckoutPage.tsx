@@ -134,6 +134,7 @@ export const CheckoutPage: React.FC = () => {
         prefill: {
           email: email || user?.email || '',
         },
+
         handler: async (response: unknown) => {
           const payment = response as RazorpayResponse
 
@@ -145,31 +146,42 @@ export const CheckoutPage: React.FC = () => {
               },
             })
 
-            if (result && typeof result === 'object' && 'orderID' in result && result.orderID) {
-              await clearCart()
-              const queryParams = new URLSearchParams()
-
-              const accessToken =
-                'accessToken' in result && typeof result.accessToken === 'string'
-                  ? result.accessToken
-                  : ''
-
-              if (email || user?.email) {
-                queryParams.set('email', email || user?.email || '')
-              }
-
-              if (accessToken) {
-                queryParams.set('accessToken', accessToken)
-              }
-
-              queryParams.set('orderID', String(result.orderID))
-
-              setProcessingPayment(false)
-
-              router.replace(`/checkout/confirm-order?${queryParams.toString()}`)
-            } else {
+            if (
+              !result ||
+              typeof result !== 'object' ||
+              !('orderID' in result) ||
+              !result.orderID
+            ) {
               throw new Error('Payment succeeded, but the order could not be confirmed.')
             }
+
+            const queryParams = new URLSearchParams()
+
+            const accessToken =
+              'accessToken' in result && typeof result.accessToken === 'string'
+                ? result.accessToken
+                : ''
+
+            const customerEmail = email || user?.email
+
+            if (customerEmail) {
+              queryParams.set('email', customerEmail)
+            }
+
+            if (accessToken) {
+              queryParams.set('accessToken', accessToken)
+            }
+
+            queryParams.set('orderID', String(result.orderID))
+
+            // Navigate as soon as the server confirms the order.
+            setProcessingPayment(false)
+            router.replace(`/checkout/confirm-order?${queryParams.toString()}`)
+
+            // Don't block navigation while clearing the cart.
+            void clearCart().catch((error) => {
+              console.error('Failed to clear cart after order:', error)
+            })
           } catch (confirmationError) {
             const message =
               confirmationError instanceof Error
@@ -181,6 +193,7 @@ export const CheckoutPage: React.FC = () => {
             toast.error(message)
           }
         },
+
         modal: {
           ondismiss: () => setProcessingPayment(false),
         },
