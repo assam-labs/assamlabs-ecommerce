@@ -1,4 +1,3 @@
-
 import type {
     PaymentAdapter,
     PaymentAdapterArgs,
@@ -96,21 +95,13 @@ export const razorpayAdapter = ({
             } = data
 
             if (currency?.toUpperCase() !== 'INR') {
-                throw new Error('Razorpay checkout currently supports INR only.')
+                throw new Error(
+                    'Razorpay checkout currently supports INR only.',
+                )
             }
 
-            if (!cart?.items?.length) {
-                throw new Error('Your cart is empty.')
-            }
-
-            const subtotal = cart.subtotal
-
-            if (
-                typeof subtotal !== 'number' ||
-                !Number.isSafeInteger(subtotal) ||
-                subtotal <= 0
-            ) {
-                throw new Error('The cart subtotal is invalid.')
+            if (!cart?.id) {
+                throw new Error('A valid cart is required.')
             }
 
             if (
@@ -120,9 +111,114 @@ export const razorpayAdapter = ({
                 throw new Error('A valid customer email is required.')
             }
 
+            // Fetch the cart from the database with access controls enabled.
+            const trustedCart = await req.payload.findByID({
+                collection: 'carts',
+                id: cart.id,
+                depth: 0,
+                overrideAccess: false,
+                req,
+            })
+
+            if (
+                !trustedCart.items ||
+                !Array.isArray(trustedCart.items) ||
+                trustedCart.items.length === 0
+            ) {
+                throw new Error('Your cart is empty.')
+            }
+
+            if (trustedCart.currency?.toUpperCase() !== 'INR') {
+                throw new Error('The cart currency must be INR.')
+            }
+
+            // Recalculate the subtotal using current database prices.
+            // Prices are stored in paise (e.g. 49900 = ₹499).
+            let calculatedSubtotal = 0
+
+            for (const item of trustedCart.items) {
+                if (
+                    !Number.isSafeInteger(item.quantity) ||
+                    item.quantity <= 0
+                ) {
+                    throw new Error(
+                        'Cart quantities must be positive integers.',
+                    )
+                }
+
+                let price: unknown
+
+                if (item.variant) {
+                    const variantID =
+                        typeof item.variant === 'object'
+                            ? item.variant.id
+                            : item.variant
+
+                    const variant = await req.payload.findByID({
+                        collection: 'variants',
+                        id: variantID,
+                        depth: 0,
+                        overrideAccess: true,
+                        req,
+                    })
+
+                    price = variant.priceInINR
+                } else {
+                    if (!item.product) {
+                        throw new Error('A cart item is missing its product.')
+                    }
+
+                    const productID =
+                        typeof item.product === 'object'
+                            ? item.product.id
+                            : item.product
+
+                    const product = await req.payload.findByID({
+                        collection: 'products',
+                        id: productID,
+                        depth: 0,
+                        overrideAccess: true,
+                        req,
+                    })
+
+                    price = product.priceInINR
+                }
+
+                if (
+                    typeof price !== 'number' ||
+                    !Number.isSafeInteger(price) ||
+                    price <= 0
+                ) {
+                    throw new Error(
+                        'A cart item has an invalid or missing price.',
+                    )
+                }
+
+                calculatedSubtotal += price * item.quantity
+
+                if (!Number.isSafeInteger(calculatedSubtotal)) {
+                    throw new Error('The calculated subtotal is invalid.')
+                }
+            }
+
+            // Detect a stale or inconsistent cart subtotal.
+            if (
+                typeof trustedCart.subtotal !== 'number' ||
+                trustedCart.subtotal !== calculatedSubtotal
+            ) {
+                throw new Error(
+                    'Cart subtotal does not match current product prices. Refresh your cart and try again.',
+                )
+            }
+
+            const subtotal = calculatedSubtotal
             const razorpay = getClient()
 
-            const flattenedCart = cart.items.map((item) => {
+            const flattenedCart = trustedCart.items.map((item) => {
+                if (!item.product) {
+                    throw new Error('A cart item is missing its product.')
+                }
+
                 const productID =
                     typeof item.product === 'object'
                         ? item.product.id
@@ -150,10 +246,9 @@ export const razorpayAdapter = ({
             })
 
             const notes: Record<string, string> = {
-                cartID: String(cart.id),
+                cartID: String(trustedCart.id),
             }
 
-            // Razorpay notes have a per-value size limit.
             for (const field of ADDRESS_FIELDS) {
                 const value = shippingAddress?.[field]
 
@@ -170,7 +265,7 @@ export const razorpayAdapter = ({
                 }
             }
 
-            // Razorpay expects amount in paise.
+            // Razorpay expects the amount in paise.
             const razorpayOrder = (await razorpay.orders.create({
                 amount: subtotal,
                 currency: 'INR',
@@ -186,7 +281,7 @@ export const razorpayAdapter = ({
                         : { customerEmail }),
                     amount: Number(razorpayOrder.amount),
                     billingAddress,
-                    cart: cart.id,
+                    cart: trustedCart.id,
                     currency: 'INR',
                     items: flattenedCart,
                     paymentMethod: 'razorpay',
@@ -270,7 +365,7 @@ export const razorpayAdapter = ({
                     message: 'Order already confirmed.',
                     orderID: existingOrderID,
                     transactionID: transaction.id,
-                }
+                } as Awaited<ReturnType<NonNullable<PaymentAdapter['confirmOrder']>>>
             }
 
             if (transaction.status !== 'pending') {
