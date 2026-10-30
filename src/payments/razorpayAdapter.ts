@@ -11,6 +11,21 @@ import {
 import type { Field, GroupField } from 'payload'
 import Razorpay from 'razorpay'
 
+type RazorpayShippingAddress = Record<string, unknown> & {
+    postalCode?: string
+    shippingQuoteHash?: string
+}
+
+type RazorpayPaymentData = {
+    cart: {
+        id: string | number
+    }
+    currency: string
+    customerEmail: string
+    billingAddress: Record<string, unknown>
+    shippingAddress?: RazorpayShippingAddress
+}
+
 type RazorpayAdapterArgs = PaymentAdapterArgs & {
     keyId: string
     keySecret: string
@@ -87,13 +102,18 @@ export const razorpayAdapter = ({
         group,
 
         initiatePayment: async ({ data, req }) => {
+            const paymentData = data as typeof data & RazorpayPaymentData
+
             const {
                 cart,
                 currency,
                 customerEmail,
                 billingAddress,
                 shippingAddress,
-            } = data
+            } = paymentData
+
+            const shippingQuoteHash = shippingAddress?.shippingQuoteHash
+
 
             if (currency?.toUpperCase() !== 'INR') {
                 throw new Error(
@@ -110,6 +130,35 @@ export const razorpayAdapter = ({
                 typeof customerEmail !== 'string'
             ) {
                 throw new Error('A valid customer email is required.')
+            }
+
+            // Shipping quotes are restricted to authenticated customers.
+            if (!req.user) {
+                throw new Error(
+                    'Please log in before proceeding with checkout.',
+                )
+            }
+
+            // Validate the shipping quote hash.
+            if (
+                typeof shippingQuoteHash !== 'string' ||
+                !shippingQuoteHash.trim()
+            ) {
+                throw new Error(
+                    'Shipping quote hash is missing from payment data. Please refresh shipping options.',
+                )
+            }
+
+            // Validate the shipping postal code.
+            const postalCode = shippingAddress?.postalCode
+
+            if (
+                typeof postalCode !== 'string' ||
+                !postalCode.trim()
+            ) {
+                throw new Error(
+                    'Shipping postal code is missing from payment data.',
+                )
             }
 
             // Fetch the cart from the database.
@@ -200,7 +249,9 @@ export const razorpayAdapter = ({
                 calculatedSubtotal += price * item.quantity
 
                 if (!Number.isSafeInteger(calculatedSubtotal)) {
-                    throw new Error('The calculated subtotal is invalid.')
+                    throw new Error(
+                        'The calculated subtotal is invalid.',
+                    )
                 }
             }
 
@@ -214,8 +265,86 @@ export const razorpayAdapter = ({
             }
 
             const subtotal = calculatedSubtotal
+
+            // Find the customer's latest shipping quote.
+            const quoteResult = await req.payload.find({
+                collection: 'shipping-quotes',
+                where: {
+                    customer: {
+                        equals: req.user.id,
+                    },
+                },
+                limit: 1,
+                depth: 0,
+                overrideAccess: true,
+                req,
+            })
+
+            const shippingQuote = quoteResult.docs[0]
+
+            if (!shippingQuote) {
+                throw new Error(
+                    'Shipping quote not found. Please refresh shipping options.',
+                )
+            }
+
+            // Validate quote expiry.
+            if (
+                new Date(shippingQuote.expiresAt).getTime() <= Date.now()
+            ) {
+                throw new Error(
+                    'Your shipping quote has expired. Please refresh shipping options.',
+                )
+            }
+
+            // Validate destination PIN code.
+            if (
+                shippingQuote.destinationPincode !== postalCode.trim()
+            ) {
+                throw new Error(
+                    'Shipping address does not match the selected shipping quote.',
+                )
+            }
+
+            // Find the selected courier using its hash.
+            const selectedOption = shippingQuote.options?.find(
+                (option) => option.hash === shippingQuoteHash,
+            )
+
+            if (!selectedOption) {
+                throw new Error(
+                    'Selected shipping option is no longer available. Please refresh shipping options.',
+                )
+            }
+
+            if (
+                typeof selectedOption.rate !== 'number' ||
+                !Number.isFinite(selectedOption.rate) ||
+                selectedOption.rate < 0
+            ) {
+                throw new Error('Invalid shipping rate.')
+            }
+
+            // Shipping quote rate is stored in rupees.
+            // Razorpay expects the amount in paise.
+            const shippingAmount = Math.round(
+                selectedOption.rate * 100,
+            )
+
+            const totalAmount = subtotal + shippingAmount
+
+            if (
+                !Number.isSafeInteger(totalAmount) ||
+                totalAmount <= 0
+            ) {
+                throw new Error(
+                    'The calculated payment amount is invalid.',
+                )
+            }
+
             const razorpay = getClient()
 
+            // Prepare trusted cart items for the transaction.
             const flattenedCart = trustedCart.items.map((item) => {
                 if (!item.product) {
                     throw new Error(
@@ -249,8 +378,12 @@ export const razorpayAdapter = ({
                 }
             })
 
+            // Store shipping details in Razorpay notes.
             const notes: Record<string, string> = {
                 cartID: String(trustedCart.id),
+                shipping_provider: String(shippingQuote.provider),
+                shipping_courier: String(selectedOption.courierName),
+                shipping_rate: String(selectedOption.rate),
             }
 
             for (const field of ADDRESS_FIELDS) {
@@ -273,20 +406,22 @@ export const razorpayAdapter = ({
                 }
             }
 
+            // Create Razorpay order.
             const razorpayOrder =
                 (await razorpay.orders.create({
-                    amount: subtotal,
+                    amount: totalAmount,
                     currency: 'INR',
-                    receipt: `r_${randomUUID().replace(/-/g, '').slice(0, 20)}`,
+                    receipt: `r_${randomUUID()
+                        .replace(/-/g, '')
+                        .slice(0, 20)}`,
                     notes,
                 })) as unknown as CreatedRazorpayOrder
 
+            // Create Payload transaction.
             const transaction = await req.payload.create({
                 collection: 'transactions',
                 data: {
-                    ...(req.user
-                        ? { customer: req.user.id }
-                        : { customerEmail }),
+                    customer: req.user.id,
                     amount: Number(razorpayOrder.amount),
                     billingAddress,
                     cart: trustedCart.id,
@@ -457,11 +592,8 @@ export const razorpayAdapter = ({
             const customerEmail =
                 transaction.customerEmail || data.customerEmail
 
-            // IMPORTANT:
-            // Do not create the order, mark the cart purchased,
-            // decrement inventory, or change transaction status here.
-            // Payload's finalizeOrder handles those operations atomically
-            // and protects against duplicate/concurrent confirmations.
+            // Payload handles order creation, cart purchase,
+            // inventory changes, and confirmation retries.
             const order = await finalizeOrder({
                 transactionID: transaction.id,
                 orderData: {
@@ -481,7 +613,9 @@ export const razorpayAdapter = ({
             const confirmedOrderID = order.id
 
             if (typeof confirmedOrderID !== 'number') {
-                throw new Error('Order confirmation returned an invalid order ID.')
+                throw new Error(
+                    'Order confirmation returned an invalid order ID.',
+                )
             }
 
             return {
@@ -492,8 +626,6 @@ export const razorpayAdapter = ({
                     ? { accessToken: order.accessToken }
                     : {}),
             }
-
-
         },
     }
 }

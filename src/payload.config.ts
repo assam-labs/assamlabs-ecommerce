@@ -23,6 +23,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import { PickupAddresses } from './collections/PickupAddresses'
 import { Posts } from './collections/Posts'
+import { ShippingQuotes } from './collections/ShippingQuotes'
 import { SiteSettings } from './globals/SiteSettings.tsSiteSettings'
 import { plugins } from './plugins'
 
@@ -43,7 +44,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses],
+  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',

@@ -9,6 +9,7 @@ type ShippingItem = {
 }
 
 export type SelectedShippingOption = {
+  hash: string
   courierId: number
   courierName: string
   rate: number
@@ -26,18 +27,18 @@ type ShippingOptionsProps = {
   onSelectionChange: (option: SelectedShippingOption | null) => void
 }
 
-type RatesResponse = {
+export type RatesResponse = {
   error?: string
   rates?: {
     data?: {
       available_courier_companies?: Array<{
-        courier_company_id?: number
-        courier_name?: string
+        hash?: string
+        courierId?: number
+        courierName?: string
         rate?: number
-        freight_charge?: number
-        estimated_delivery_days?: string | number
-        etd?: string
-        rating?: number
+        estimatedDeliveryDays?: string
+        estimatedDeliveryDate?: string
+        rating?: number | null
       }>
     }
   }
@@ -49,11 +50,10 @@ export function ShippingOptions({
   onSelectionChange,
 }: ShippingOptionsProps) {
   const [couriers, setCouriers] = useState<CourierOption[]>([])
-  const [selectedCourierId, setSelectedCourierId] = useState<number | null>(null)
+  const [selectedCourierHash, setSelectedCourierHash] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Keep the latest callback without restarting the request on every render.
   const onSelectionChangeRef = useRef(onSelectionChange)
 
   useEffect(() => {
@@ -66,7 +66,7 @@ export function ShippingOptions({
     const pincode = destinationPincode?.trim() ?? ''
 
     setCouriers([])
-    setSelectedCourierId(null)
+    setSelectedCourierHash(null)
     setError(null)
     onSelectionChangeRef.current(null)
 
@@ -119,12 +119,13 @@ export function ShippingOptions({
 
         const options: CourierOption[] = availableCouriers
           .map((courier) => {
-            const rate = Number(courier.rate ?? courier.freight_charge)
-            const courierId = Number(courier.courier_company_id)
+            const rate = Number(courier.rate)
+            const courierId = Number(courier.courierId)
 
             if (
+              !courier.hash ||
               !Number.isFinite(courierId) ||
-              !courier.courier_name ||
+              !courier.courierName ||
               !Number.isFinite(rate) ||
               rate < 0
             ) {
@@ -132,11 +133,12 @@ export function ShippingOptions({
             }
 
             return {
+              hash: courier.hash,
               courierId,
-              courierName: courier.courier_name,
+              courierName: courier.courierName,
               rate,
-              estimatedDeliveryDays: String(courier.estimated_delivery_days ?? 'Not available'),
-              estimatedDeliveryDate: courier.etd ?? '',
+              estimatedDeliveryDays: String(courier.estimatedDeliveryDays ?? 'Not available'),
+              estimatedDeliveryDate: courier.estimatedDeliveryDate ?? '',
               rating:
                 typeof courier.rating === 'number' && Number.isFinite(courier.rating)
                   ? courier.rating
@@ -146,9 +148,13 @@ export function ShippingOptions({
           .filter((courier): courier is CourierOption => courier !== null)
           .sort((a, b) => a.rate - b.rate)
 
+        if (controller.signal.aborted) return
+
         if (options.length === 0) {
           setError('No shipping options are available for this address.')
           setCouriers([])
+          setSelectedCourierHash(null)
+          onSelectionChangeRef.current(null)
           return
         }
 
@@ -156,9 +162,10 @@ export function ShippingOptions({
 
         const cheapestCourier = options[0]
 
-        setSelectedCourierId(cheapestCourier.courierId)
+        setSelectedCourierHash(cheapestCourier.hash)
 
         onSelectionChangeRef.current({
+          hash: cheapestCourier.hash,
           courierId: cheapestCourier.courierId,
           courierName: cheapestCourier.courierName,
           rate: cheapestCourier.rate,
@@ -175,6 +182,10 @@ export function ShippingOptions({
             ? err.message
             : 'Something went wrong while fetching shipping rates.',
         )
+
+        setCouriers([])
+        setSelectedCourierHash(null)
+        onSelectionChangeRef.current(null)
       } finally {
         if (!controller.signal.aborted) {
           setIsLoading(false)
@@ -188,9 +199,10 @@ export function ShippingOptions({
   }, [destinationPincode, itemsKey])
 
   function handleCourierChange(courier: CourierOption) {
-    setSelectedCourierId(courier.courierId)
+    setSelectedCourierHash(courier.hash)
 
     onSelectionChangeRef.current({
+      hash: courier.hash,
       courierId: courier.courierId,
       courierName: courier.courierName,
       rate: courier.rate,
@@ -238,11 +250,7 @@ export function ShippingOptions({
           <button
             type="button"
             className="mt-2 text-sm font-medium underline underline-offset-4"
-            onClick={() => {
-              // Trigger a fresh request by changing the URL-independent
-              // component state through a page reload only when necessary.
-              window.location.reload()
-            }}
+            onClick={() => window.location.reload()}
           >
             Try again
           </button>
@@ -254,11 +262,11 @@ export function ShippingOptions({
           <legend className="sr-only">Choose a shipping courier</legend>
 
           {couriers.map((courier) => {
-            const selected = selectedCourierId === courier.courierId
+            const selected = selectedCourierHash === courier.hash
 
             return (
               <label
-                key={courier.courierId}
+                key={courier.hash}
                 className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors ${
                   selected ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50'
                 }`}
@@ -266,7 +274,7 @@ export function ShippingOptions({
                 <input
                   type="radio"
                   name="shippingCourier"
-                  value={courier.courierId}
+                  value={courier.hash}
                   checked={selected}
                   onChange={() => handleCourierChange(courier)}
                   className="mt-1 size-4 accent-primary"
@@ -303,7 +311,7 @@ export function ShippingOptions({
         </fieldset>
       )}
 
-      {!isLoading && !error && couriers.length > 0 && !selectedCourierId && (
+      {!isLoading && !error && couriers.length > 0 && !selectedCourierHash && (
         <p className="text-sm text-muted-foreground">Select a shipping option to continue.</p>
       )}
     </section>

@@ -39,6 +39,14 @@ export default async function ShopPage({ searchParams }: Props) {
       priceInINR: true,
       variants: true,
       discountPercentage: true,
+      inventory: true, // Add
+      enableVariants: true, // Add
+    },
+    populate: {
+      variants: {
+        priceInINR: true,
+        inventory: true,
+      },
     },
     ...(sort ? { sort } : { sort: 'title' }),
     ...(searchValue || category

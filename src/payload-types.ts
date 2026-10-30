@@ -79,6 +79,7 @@ export interface Config {
     reviews: Review;
     posts: Post;
     pickupAddresses: PickupAddress;
+    'shipping-quotes': ShippingQuote;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -115,6 +116,7 @@ export interface Config {
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     pickupAddresses: PickupAddressesSelect<false> | PickupAddressesSelect<true>;
+    'shipping-quotes': ShippingQuotesSelect<false> | ShippingQuotesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1418,6 +1420,29 @@ export interface PickupAddress {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping-quotes".
+ */
+export interface ShippingQuote {
+  id: number;
+  customer: number | User;
+  destinationPincode: string;
+  provider: string;
+  options: {
+    hash: string;
+    courierId: number;
+    courierName: string;
+    rate: number;
+    estimatedDeliveryDays: string;
+    estimatedDeliveryDate?: string | null;
+    rating?: number | null;
+    id?: string | null;
+  }[];
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1484,6 +1509,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'pickupAddresses';
         value: number | PickupAddress;
+      } | null)
+    | ({
+        relationTo: 'shipping-quotes';
+        value: number | ShippingQuote;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1972,6 +2001,30 @@ export interface PickupAddressesSelect<T extends boolean = true> {
   state?: T;
   pincode?: T;
   country?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipping-quotes_select".
+ */
+export interface ShippingQuotesSelect<T extends boolean = true> {
+  customer?: T;
+  destinationPincode?: T;
+  provider?: T;
+  options?:
+    | T
+    | {
+        hash?: T;
+        courierId?: T;
+        courierName?: T;
+        rate?: T;
+        estimatedDeliveryDays?: T;
+        estimatedDeliveryDate?: T;
+        rating?: T;
+        id?: T;
+      };
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

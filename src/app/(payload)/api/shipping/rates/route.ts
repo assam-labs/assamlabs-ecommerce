@@ -1,10 +1,14 @@
+
 import { packIntoBox } from '@/lib/shipping/packIntoBox'
 import { getShiprocketToken } from '@/lib/shiprocket'
 import config from '@payload-config'
+import { randomBytes } from 'crypto'
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
 const SHIPROCKET_API = 'https://apiv2.shiprocket.in/v1/external'
+const QUOTE_VALIDITY_MINUTES = 15
 
 type ShippingItem = {
     productId: string | number
@@ -57,7 +61,31 @@ function isPositiveNumber(value: unknown): value is number {
 
 export async function POST(request: Request) {
     try {
-        const body = (await request.json()) as RatesRequest
+        const payload = await getPayload({ config })
+
+        // Authenticate the current customer.
+        const { user } = await payload.auth({
+            headers: await headers(),
+        })
+
+        if (!user) {
+            return NextResponse.json(
+                { error: 'You must be logged in to calculate shipping rates.' },
+                { status: 401 },
+            )
+        }
+
+        let body: RatesRequest
+
+        try {
+            body = (await request.json()) as RatesRequest
+        } catch {
+            return NextResponse.json(
+                { error: 'Invalid request body.' },
+                { status: 400 },
+            )
+        }
+
         const { destinationPincode, items } = body
 
         if (
@@ -96,8 +124,6 @@ export async function POST(request: Request) {
                 )
             }
         }
-
-        const payload = await getPayload({ config })
 
         // Get the single default pickup address from Site Settings.
         const settings = await payload.findGlobal({
@@ -180,7 +206,6 @@ export async function POST(request: Request) {
                     )
                 }
 
-                // Variant-enabled products must use variant shipping fields only.
                 shipping = {
                     weight: variant.weight,
                     length: variant.length,
@@ -227,7 +252,6 @@ export async function POST(request: Request) {
         }
 
         const totalWeightKg = totalWeightGrams / 1000
-
         const token = await getShiprocketToken()
 
         const params = new URLSearchParams({
@@ -263,12 +287,119 @@ export async function POST(request: Request) {
             )
         }
 
+        // Extract available courier options.
+        const ratesData = data as {
+            data?: {
+                available_courier_companies?: Array<{
+                    courier_company_id?: number
+                    courier_name?: string
+                    rate?: number
+                    freight_charge?: number
+                    estimated_delivery_days?: string | number
+                    etd?: string
+                    rating?: number
+                }>
+            }
+        }
+
+        const availableCouriers =
+            ratesData.data?.available_courier_companies ?? []
+
+        const options = availableCouriers
+            .map((courier) => {
+                const rate = Number(courier.rate ?? courier.freight_charge)
+                const courierId = Number(courier.courier_company_id)
+
+                if (
+                    !Number.isFinite(courierId) ||
+                    !courier.courier_name ||
+                    !Number.isFinite(rate) ||
+                    rate < 0
+                ) {
+                    return null
+                }
+
+                return {
+                    hash: randomBytes(32).toString('hex'),
+                    courierId,
+                    courierName: courier.courier_name,
+                    rate,
+                    estimatedDeliveryDays: String(
+                        courier.estimated_delivery_days ?? 'Not available',
+                    ),
+                    estimatedDeliveryDate: courier.etd ?? '',
+                    rating:
+                        typeof courier.rating === 'number' &&
+                            Number.isFinite(courier.rating)
+                            ? courier.rating
+                            : null,
+                }
+            })
+            .filter((option) => option !== null)
+            .sort((a, b) => a.rate - b.rate)
+
+        // Find this customer's existing shipping quote.
+        const existingQuotes = await payload.find({
+            collection: 'shipping-quotes',
+            where: {
+                customer: {
+                    equals: user.id,
+                },
+            },
+            limit: 1,
+            depth: 0,
+            overrideAccess: true,
+        })
+
+        // Replace the old quote, or create a new one.
+        const quoteData = {
+            destinationPincode,
+            provider: 'shiprocket',
+            options,
+            expiresAt: new Date(
+                Date.now() + QUOTE_VALIDITY_MINUTES * 60 * 1000,
+            ).toISOString(),
+        }
+
+        let quote
+
+        if (existingQuotes.docs.length > 0) {
+            quote = await payload.update({
+                collection: 'shipping-quotes',
+                id: existingQuotes.docs[0].id,
+                data: quoteData,
+                overrideAccess: true,
+            })
+        } else {
+            quote = await payload.create({
+                collection: 'shipping-quotes',
+                data: {
+                    customer: user.id,
+                    ...quoteData,
+                },
+                overrideAccess: true,
+            })
+        }
+
+        if (options.length === 0) {
+            return NextResponse.json(
+                { error: 'No shipping options are available for this address.' },
+                { status: 404 },
+            )
+        }
+
         return NextResponse.json({
             pickupPincode,
             destinationPincode,
             totalWeightKg,
             package: box,
-            rates: data,
+            quoteId: quote.id,
+            expiresAt: quote.expiresAt,
+            rates: {
+                data: {
+                    available_courier_companies: options,
+                },
+            },
         })
     } catch (error) {
         console.error('Shipping rate calculation failed:', error)

@@ -20,10 +20,13 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Address } from '@/payload-types'
 import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
 import Script from 'next/script'
-import { toast } from 'sonner'
 import { GoogleLoginButton } from '../auth/GoogleLoginButton'
 
-import { ShippingOptions, type SelectedShippingOption } from '@/components/checkout/ShippingOptions'
+import {
+  ShippingOptions,
+  type RatesResponse,
+  type SelectedShippingOption,
+} from '@/components/checkout/ShippingOptions'
 
 type RazorpayResponse = {
   razorpay_payment_id: string
@@ -67,7 +70,7 @@ export const CheckoutPage: React.FC = () => {
   const effectiveShippingAddress = billingAddressSameAsShipping ? billingAddress : shippingAddress
 
   const canGoToPayment = Boolean(
-    (email || user) && billingAddress && (billingAddressSameAsShipping || shippingAddress),
+    user && selectedShipping?.hash && effectiveShippingAddress?.postalCode && billingAddress,
   )
 
   // On initial load wait for addresses to be loaded and check to see if we can prefill a default one
@@ -106,11 +109,85 @@ export const CheckoutPage: React.FC = () => {
     setProcessingPayment(true)
 
     try {
+      const shippingAddressData = billingAddressSameAsShipping ? billingAddress : shippingAddress
+
+      const destinationPincode = shippingAddressData?.postalCode?.trim()
+
+      if (!selectedShipping?.courierId || !selectedShipping.hash) {
+        throw new Error('Please select a shipping option.')
+      }
+
+      if (!destinationPincode || !/^\d{6}$/.test(destinationPincode)) {
+        throw new Error('Please provide a valid shipping postal code.')
+      }
+
+      const items = (cart?.items ?? []).flatMap((item) => {
+        if (typeof item.product !== 'object' || !item.product) {
+          return []
+        }
+
+        const variant = item.variant && typeof item.variant === 'object' ? item.variant : null
+
+        return [
+          {
+            productId: item.product.id,
+            variantId: variant?.id ?? null,
+            quantity: item.quantity ?? 1,
+          },
+        ]
+      })
+
+      // Refresh shipping rates to obtain a fresh quote hash.
+      const ratesResponse = await fetch('/api/shipping/rates', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          destinationPincode,
+          items,
+        }),
+        cache: 'no-store',
+      })
+
+      const ratesData = (await ratesResponse.json()) as RatesResponse
+
+      if (!ratesResponse.ok) {
+        throw new Error(ratesData.error || 'Unable to refresh shipping rates.')
+      }
+
+      const availableCouriers = ratesData.rates?.data?.available_courier_companies ?? []
+
+      const refreshedCourier = availableCouriers.find(
+        (courier) =>
+          Number(courier.courierId) === selectedShipping.courierId &&
+          typeof courier.hash === 'string' &&
+          Number.isFinite(Number(courier.rate)),
+      )
+
+      if (!refreshedCourier?.hash) {
+        throw new Error(
+          'The selected courier is no longer available. Please select another shipping option.',
+        )
+      }
+
+      const refreshedRate = Number(refreshedCourier.rate)
+
+      // Do not silently charge a different shipping price.
+      if (Math.round(refreshedRate * 100) !== Math.round(selectedShipping.rate * 100)) {
+        throw new Error(
+          'The shipping price has changed. Please review the updated shipping options.',
+        )
+      }
+
       const paymentData = (await initiatePayment('razorpay', {
         additionalData: {
           ...(email ? { customerEmail: email } : {}),
           billingAddress,
-          shippingAddress: billingAddressSameAsShipping ? billingAddress : shippingAddress,
+          shippingAddress: {
+            ...shippingAddressData,
+            shippingQuoteHash: refreshedCourier.hash,
+          },
         },
       })) as {
         keyId: string
@@ -160,74 +237,40 @@ export const CheckoutPage: React.FC = () => {
             const accessToken =
               'accessToken' in result && typeof result.accessToken === 'string'
                 ? result.accessToken
-                : ''
-
-            const customerEmail = email || user?.email
-
-            if (customerEmail) {
-              queryParams.set('email', customerEmail)
-            }
+                : undefined
 
             if (accessToken) {
               queryParams.set('accessToken', accessToken)
             }
 
+            clearCart()
+
             queryParams.set('orderID', String(result.orderID))
 
-            // Navigate as soon as the server confirms the order.
-            setProcessingPayment(false)
-            router.replace(`/checkout/confirm-order?${queryParams.toString()}`)
-
-            // Don't block navigation while clearing the cart.
-            void clearCart().catch((error) => {
-              console.error('Failed to clear cart after order:', error)
-            })
-          } catch (confirmationError) {
-            const message =
-              confirmationError instanceof Error
-                ? confirmationError.message
-                : 'Payment confirmation failed.'
-
-            setProcessingPayment(false)
-            setError(message)
-            toast.error(message)
+            router.push(`/checkout/confirm-order?${queryParams.toString()}`)
+          } catch (error) {
+            setError(error instanceof Error ? error.message : 'Unable to confirm your order.')
           }
-        },
-
-        modal: {
-          ondismiss: () => setProcessingPayment(false),
         },
       })
 
       razorpay.open()
-    } catch (paymentError) {
-      let errorMessage = 'An error occurred while initiating payment.'
-
-      if (paymentError instanceof Error) {
-        try {
-          const parsed = JSON.parse(paymentError.message)
-          if (parsed?.cause?.code === 'OutOfStock') {
-            errorMessage = 'One or more items in your cart are out of stock.'
-          } else {
-            errorMessage = parsed?.message || paymentError.message
-          }
-        } catch {
-          errorMessage = paymentError.message
-        }
-      }
-
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to initiate payment.')
+    } finally {
       setProcessingPayment(false)
-      setError(errorMessage)
-      toast.error(errorMessage)
     }
   }, [
-    initiatePayment,
-    confirmOrder,
-    email,
-    user,
     billingAddress,
     billingAddressSameAsShipping,
     shippingAddress,
+    selectedShipping,
+    cart,
+    email,
+    user,
+    initiatePayment,
+    confirmOrder,
+    clearCart,
     router,
   ])
 
