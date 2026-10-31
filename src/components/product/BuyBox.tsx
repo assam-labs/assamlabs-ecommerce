@@ -504,7 +504,7 @@ export function BuyBox({
 
             <Input
               placeholder="Enter 6-digit PIN code"
-              className="h-11 rounded-lg pl-9"
+              className="h-11 rounded-lg pl-9 text-sm"
               value={pincode}
               onChange={(e) => {
                 setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))
@@ -517,7 +517,7 @@ export function BuyBox({
 
           <Button
             variant="outline"
-            className="h-11 rounded-lg px-5 font-semibold"
+            className="h-11 rounded-lg px-5 font-semibold text-sm"
             onClick={handleCheckDelivery}
             disabled={isCheckingDelivery || pincode.length !== 6}
           >

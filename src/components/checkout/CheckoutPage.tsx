@@ -19,6 +19,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Address } from '@/payload-types'
 import { useAddresses, useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
+import { ShoppingBag } from 'lucide-react'
 import Script from 'next/script'
 import { GoogleLoginButton } from '../auth/GoogleLoginButton'
 
@@ -27,6 +28,13 @@ import {
   type RatesResponse,
   type SelectedShippingOption,
 } from '@/components/checkout/ShippingOptions'
+
+interface CheckoutPageProps {
+  paymentSettings: {
+    displayName: string
+    description: string
+  }
+}
 
 type RazorpayResponse = {
   razorpay_payment_id: string
@@ -43,7 +51,7 @@ declare global {
   }
 }
 
-export const CheckoutPage: React.FC = () => {
+export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings }) => {
   const { user } = useAuth()
   const router = useRouter()
   const { cart } = useCart()
@@ -206,8 +214,8 @@ export const CheckoutPage: React.FC = () => {
         order_id: paymentData.orderID,
         amount: paymentData.amount,
         currency: paymentData.currency,
-        name: 'Assam Labs Store',
-        description: 'Order payment',
+        name: paymentSettings.displayName || 'My Store',
+        description: paymentSettings.description || 'Order payment',
         prefill: {
           email: email || user?.email || '',
         },
@@ -307,6 +315,142 @@ export const CheckoutPage: React.FC = () => {
         strategy="afterInteractive"
         onReady={() => setRazorpayLoaded(true)}
       />
+
+      {!cartIsEmpty && (
+        <div className="flex basis-full flex-col gap-6 rounded-lg border border-border bg-muted/30 p-5 sm:p-6 lg:basis-1/3 lg:gap-7 lg:p-7 lg:pl-8">
+          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+            Your cart
+            <span className="ml-2 text-sm font-normal text-muted-foreground">
+              ({cart?.items?.reduce((total, item) => total + (item.quantity || 0), 0)} items)
+            </span>
+          </h2>
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event('open-cart-modal'))}
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            Edit cart
+          </button>
+
+          {/* Cart Items */}
+          <div className="flex flex-col divide-y divide-border">
+            {cart?.items?.map((item, index) => {
+              if (typeof item.product !== 'object' || !item.product) return null
+
+              const {
+                product,
+                product: { meta, title, gallery },
+                quantity,
+                variant,
+              } = item
+
+              if (!quantity) return null
+
+              let image = gallery?.[0]?.image || meta?.image
+              let price = product.priceInINR
+
+              const isVariant = Boolean(variant) && typeof variant === 'object'
+
+              if (isVariant) {
+                price = variant?.priceInINR
+
+                const imageVariant = product.gallery?.find((galleryItem) => {
+                  if (!galleryItem.variantOption) return false
+
+                  const variantOptionID =
+                    typeof galleryItem.variantOption === 'object'
+                      ? galleryItem.variantOption.id
+                      : galleryItem.variantOption
+
+                  return variant?.options?.some((option) => {
+                    if (typeof option === 'object') return option.id === variantOptionID
+                    return option === variantOptionID
+                  })
+                })
+
+                if (imageVariant && typeof imageVariant.image !== 'string') {
+                  image = imageVariant.image
+                }
+              }
+
+              return (
+                <div className="flex items-start gap-3 py-4 first:pt-0 last:pb-0" key={index}>
+                  {/* Product Image */}
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md border border-border bg-background p-1.5 sm:h-[72px] sm:w-[72px]">
+                    <div className="relative h-full w-full">
+                      {image && typeof image !== 'string' && (
+                        <Media fill resource={image} imgClassName="rounded-sm object-cover" />
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Product Details */}
+                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <p className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                        {title}
+                      </p>
+
+                      {isVariant && variant && (
+                        <p className="line-clamp-1 text-xs text-muted-foreground">
+                          {variant.options
+                            ?.map((option) => {
+                              if (typeof option === 'object') return option.label
+                              return null
+                            })
+                            .filter(Boolean)
+                            .join(', ')}
+                        </p>
+                      )}
+
+                      <p className="text-xs text-muted-foreground">Qty: {quantity}</p>
+                    </div>
+
+                    {typeof price === 'number' && (
+                      <Price
+                        amount={price}
+                        className="shrink-0 text-sm font-medium text-foreground"
+                      />
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          {/* Order Summary */}
+          <div className="space-y-3 border-t border-border pt-5">
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">Subtotal</span>
+              <Price amount={cart.subtotal || 0} />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 text-sm">
+              <span className="text-muted-foreground">Shipping</span>
+
+              {selectedShipping ? (
+                <Price amount={selectedShipping.rate * 100} />
+              ) : (
+                <span className="text-xs text-muted-foreground">Not selected</span>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+              <span className="text-sm font-semibold">Grand total</span>
+
+              <Price
+                className="text-xl font-semibold tracking-tight sm:text-2xl"
+                amount={
+                  (cart.subtotal || 0) + (selectedShipping?.rate ? selectedShipping.rate * 100 : 0)
+                }
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="basis-full lg:basis-2/3 flex flex-col gap-8 justify-stretch">
         <h2 className="font-medium text-3xl">Contact</h2>
         {!user && (
@@ -500,112 +644,6 @@ export const CheckoutPage: React.FC = () => {
           {isProcessingPayment ? 'Processing...' : 'Pay with Razorpay'}
         </Button>
       </div>
-
-      {!cartIsEmpty && (
-        <div className="basis-full lg:basis-1/3 lg:pl-8 p-8 border-none bg-primary/5 flex flex-col gap-8 rounded-lg">
-          <h2 className="text-3xl font-medium">Your cart</h2>
-          {cart?.items?.map((item, index) => {
-            if (typeof item.product === 'object' && item.product) {
-              const {
-                product,
-                product: { id, meta, title, gallery },
-                quantity,
-                variant,
-              } = item
-
-              if (!quantity) return null
-
-              let image = gallery?.[0]?.image || meta?.image
-              let price = product?.priceInINR
-
-              const isVariant = Boolean(variant) && typeof variant === 'object'
-
-              if (isVariant) {
-                price = variant?.priceInINR
-
-                const imageVariant = product.gallery?.find((item) => {
-                  if (!item.variantOption) return false
-                  const variantOptionID =
-                    typeof item.variantOption === 'object'
-                      ? item.variantOption.id
-                      : item.variantOption
-
-                  const hasMatch = variant?.options?.some((option) => {
-                    if (typeof option === 'object') return option.id === variantOptionID
-                    else return option === variantOptionID
-                  })
-
-                  return hasMatch
-                })
-
-                if (imageVariant && typeof imageVariant.image !== 'string') {
-                  image = imageVariant.image
-                }
-              }
-
-              return (
-                <div className="flex items-start gap-4" key={index}>
-                  <div className="flex items-stretch justify-stretch h-20 w-20 p-2 rounded-lg border">
-                    <div className="relative w-full h-full">
-                      {image && typeof image !== 'string' && (
-                        <Media className="" fill imgClassName="rounded-lg" resource={image} />
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex grow justify-between items-center">
-                    <div className="flex flex-col gap-1">
-                      <p className="font-medium text-lg">{title}</p>
-                      {variant && typeof variant === 'object' && (
-                        <p className="text-sm font-mono text-primary/50 tracking-widest">
-                          {variant.options
-                            ?.map((option) => {
-                              if (typeof option === 'object') return option.label
-                              return null
-                            })
-                            .join(', ')}
-                        </p>
-                      )}
-                      <div>
-                        {'x'}
-                        {quantity}
-                      </div>
-                    </div>
-
-                    {typeof price === 'number' && <Price amount={price} />}
-                  </div>
-                </div>
-              )
-            }
-            return null
-          })}
-          <hr />
-          <div className="space-y-3 border-t pt-4">
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-muted-foreground">Subtotal</span>
-              <Price amount={cart.subtotal || 0} />
-            </div>
-
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="text-muted-foreground">Shipping</span>
-              {selectedShipping ? (
-                <Price amount={selectedShipping.rate * 100} />
-              ) : (
-                <span className="text-muted-foreground">Not selected</span>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-4 border-t pt-4">
-              <span className="text-base font-semibold">Grand total</span>
-              <Price
-                className="text-2xl font-semibold tracking-tight"
-                amount={
-                  (cart.subtotal || 0) + (selectedShipping?.rate ? selectedShipping.rate * 100 : 0)
-                }
-              />
-            </div>
-          </div>
-        </div>
-      )}
 
       {isProcessingPayment && (
         <div

@@ -1,61 +1,123 @@
 import type { Order } from '@/payload-types'
 import type { Metadata } from 'next'
 
+import { OrderItemWithImage } from '@/components/OrderItemWithImage'
+import { Button } from '@/components/ui/button'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
-
-import { OrderItem } from '@/components/OrderItem'
-import { headers as getHeaders } from 'next/headers'
 import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { headers as getHeaders } from 'next/headers'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
+import { getPayload } from 'payload'
 
-export default async function Orders() {
+const ORDERS_PER_PAGE = 10
+
+type Props = {
+  searchParams: Promise<{
+    page?: string
+  }>
+}
+
+export default async function Orders({ searchParams }: Props) {
+  const { page: pageParam } = await searchParams
+  const currentPage = Math.max(1, Number(pageParam) || 1)
+
   const headers = await getHeaders()
   const payload = await getPayload({ config: configPromise })
   const { user } = await payload.auth({ headers })
-
-  let orders: Order[] | null = null
 
   if (!user) {
     redirect(`/login?warning=${encodeURIComponent('Please login to access your orders.')}`)
   }
 
+  let orders: Order[] = []
+  let totalPages = 1
+  let totalDocs = 0
+
   try {
     const ordersResult = await payload.find({
       collection: 'orders',
-      limit: 0,
-      pagination: false,
+      page: currentPage,
+      limit: ORDERS_PER_PAGE,
+      depth: 2,
       user,
       overrideAccess: false,
+      sort: '-createdAt',
       where: {
         customer: {
-          equals: user?.id,
+          equals: user.id,
         },
       },
     })
 
-    orders = ordersResult?.docs || []
-  } catch (error) {}
+    orders = ordersResult.docs
+    totalPages = ordersResult.totalPages
+    totalDocs = ordersResult.totalDocs
+  } catch (error) {
+    console.error('Failed to fetch orders:', error)
+  }
+
+  // Handle a page number that no longer exists.
+  if (currentPage > totalPages && totalDocs > 0) {
+    redirect('/orders')
+  }
 
   return (
-    <>
-      <div className="border p-8 rounded-lg bg-primary-foreground w-full">
-        <h1 className="text-3xl font-medium mb-8">Orders</h1>
-        {(!orders || !Array.isArray(orders) || orders?.length === 0) && (
-          <p className="">You have no orders.</p>
+    <div className="w-full rounded-lg border bg-primary-foreground p-4 sm:p-8">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-medium">Orders</h1>
+        {totalDocs > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {totalDocs} {totalDocs === 1 ? 'order' : 'orders'}
+          </p>
         )}
+      </div>
 
-        {orders && orders.length > 0 && (
-          <ul className="flex flex-col gap-6">
-            {orders?.map((order, index) => (
+      {orders.length === 0 ? (
+        <p className="text-muted-foreground">You have no orders.</p>
+      ) : (
+        <>
+          <ul className="flex flex-col gap-4">
+            {orders.map((order) => (
               <li key={order.id}>
-                <OrderItem order={order} />
+                <OrderItemWithImage order={order} />
               </li>
             ))}
           </ul>
-        )}
-      </div>
-    </>
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-between border-t pt-6">
+              <Button variant="outline" size="sm" asChild disabled={currentPage <= 1}>
+                <Link
+                  href={`/orders?page=${currentPage - 1}`}
+                  aria-disabled={currentPage <= 1}
+                  tabIndex={currentPage <= 1 ? -1 : undefined}
+                >
+                  <ChevronLeft className="size-4" />
+                  Previous
+                </Link>
+              </Button>
+
+              <span className="text-sm text-muted-foreground">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <Button variant="outline" size="sm" asChild disabled={currentPage >= totalPages}>
+                <Link
+                  href={`/orders?page=${currentPage + 1}`}
+                  aria-disabled={currentPage >= totalPages}
+                  tabIndex={currentPage >= totalPages ? -1 : undefined}
+                >
+                  Next
+                  <ChevronRight className="size-4" />
+                </Link>
+              </Button>
+            </div>
+          )}
+        </>
+      )}
+    </div>
   )
 }
 

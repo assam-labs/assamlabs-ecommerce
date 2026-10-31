@@ -5,7 +5,6 @@ import type { Product, Variant } from '@/payload-types'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import { useSearchParams } from 'next/navigation'
 import { useCallback, useMemo } from 'react'
-import { toast } from 'sonner'
 
 export function useAddToCart(product: Product) {
     const { addItem, cart, isLoading } = useCart()
@@ -43,7 +42,7 @@ export function useAddToCart(product: Product) {
                 variant: selectedVariant?.id ?? undefined,
             })
 
-            toast.success('Item added to cart.')
+
         },
         [addItem, product, selectedVariant],
     )

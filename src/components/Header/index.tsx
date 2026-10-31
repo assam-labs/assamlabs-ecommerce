@@ -7,10 +7,10 @@ export async function Header() {
   // const header = await getCachedGlobal('header', 1)()
   const payload = await getPayload({ config: configPromise })
 
-  const header = await payload.findGlobal({
-    slug: 'header',
-    depth: 1,
-  })
+  const [header, settings] = await Promise.all([
+    payload.findGlobal({ slug: 'header', depth: 1 }),
+    payload.findGlobal({ slug: 'site-settings', depth: 1 }),
+  ])
 
-  return <HeaderClient header={header} />
+  return <HeaderClient header={header} siteSettings={settings} />
 }

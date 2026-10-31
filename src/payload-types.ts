@@ -81,6 +81,7 @@ export interface Config {
     pickupAddresses: PickupAddress;
     'shipping-quotes': ShippingQuote;
     'navigation-links': NavigationLink;
+    'shipment-tracking': ShipmentTracking;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -119,6 +120,7 @@ export interface Config {
     pickupAddresses: PickupAddressesSelect<false> | PickupAddressesSelect<true>;
     'shipping-quotes': ShippingQuotesSelect<false> | ShippingQuotesSelect<true>;
     'navigation-links': NavigationLinksSelect<false> | NavigationLinksSelect<true>;
+    'shipment-tracking': ShipmentTrackingSelect<false> | ShipmentTrackingSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1475,6 +1477,21 @@ export interface NavigationLink {
   createdAt: string;
 }
 /**
+ * Manage shipment tracking information associated with customer orders.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipment-tracking".
+ */
+export interface ShipmentTracking {
+  id: number;
+  order: number | Order;
+  customerOrderId?: string | null;
+  shipmentId?: string | null;
+  awbCode?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
@@ -1550,6 +1567,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'navigation-links';
         value: number | NavigationLink;
+      } | null)
+    | ({
+        relationTo: 'shipment-tracking';
+        value: number | ShipmentTracking;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2085,6 +2106,18 @@ export interface NavigationLinksSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shipment-tracking_select".
+ */
+export interface ShipmentTrackingSelect<T extends boolean = true> {
+  order?: T;
+  customerOrderId?: T;
+  shipmentId?: T;
+  awbCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2569,6 +2602,14 @@ export interface Footer {
 export interface SiteSetting {
   id: number;
   /**
+   * The name of your store or website.
+   */
+  siteName?: string | null;
+  /**
+   * A short phrase describing your store or website.
+   */
+  tagline?: string | null;
+  /**
    * Recommended resolution: 512 × 512 px. Use a square image with a transparent background (PNG or SVG).
    */
   logo?: (number | null) | Media;
@@ -2576,6 +2617,16 @@ export interface SiteSetting {
    * Select the default address used as the shipment origin when a product has no specific pickup address.
    */
   defaultPickupAddress: number | PickupAddress;
+  payment: {
+    /**
+     * The store name displayed in the Razorpay checkout window.
+     */
+    displayName: string;
+    /**
+     * A short description displayed below the store name in Razorpay checkout.
+     */
+    description?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2662,8 +2713,16 @@ export interface FooterSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
   logo?: T;
   defaultPickupAddress?: T;
+  payment?:
+    | T
+    | {
+        displayName?: T;
+        description?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

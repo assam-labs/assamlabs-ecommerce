@@ -9,7 +9,6 @@ import { Heart, ShoppingCart } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 type Props = {
   product: Product
@@ -121,8 +120,6 @@ export const ProductGridItem4: React.FC<Props> = ({ product }) => {
           product: product.id,
           variant: selectedVariant?.id ?? undefined,
         })
-
-        toast.success('Item added to cart.')
       } finally {
         setIsAddingToCart(false)
       }

@@ -29,31 +29,52 @@ export async function SiteFooterComponent() {
 
   const logo = settings.logo && typeof settings.logo === 'object' ? settings.logo : null
 
+  const siteName = settings.siteName
+  const tagline = settings.tagline
+
   return (
     <footer className="border-t border-border bg-background">
       <div className="container">
         {/* Main Footer */}
         <div className="grid gap-10 py-12 md:gap-12 md:py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           {/* Brand */}
-          <div className="flex w-full max-w-sm flex-col items-start gap-4 text-left">
-            {/* Site Logo */}
-            {logo?.url && (
-              <Link
-                href="/"
-                aria-label={`${SITE_NAME || 'Home'} homepage`}
-                className="inline-flex w-fit items-center transition-opacity hover:opacity-80"
-              >
+          <div className="flex w-full max-w-md flex-col items-start gap-5">
+            <Link
+              href="/"
+              aria-label={`${siteName || SITE_NAME || 'Home'} homepage`}
+              className="flex items-center gap-5 transition-opacity hover:opacity-80"
+            >
+              {/* Site Logo */}
+              {logo?.url && (
                 <Image
                   src={logo.url}
-                  alt={logo.alt || SITE_NAME || 'Site logo'}
+                  alt={logo.alt || siteName || SITE_NAME || 'Site logo'}
                   width={logo.width || 160}
                   height={logo.height || 48}
-                  className="h-20 w-auto object-contain"
+                  className="h-20 w-auto max-w-32 shrink-0 object-contain sm:h-24 sm:max-w-36"
                   unoptimized
                 />
-              </Link>
-            )}
+              )}
 
+              {/* Site Name and Tagline */}
+              {(siteName || tagline) && (
+                <div className="flex min-w-0 flex-col gap-1">
+                  {siteName && (
+                    <span className="text-xl font-bold leading-tight text-foreground sm:text-2xl">
+                      {siteName}
+                    </span>
+                  )}
+
+                  {tagline && (
+                    <span className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                      {tagline}
+                    </span>
+                  )}
+                </div>
+              )}
+            </Link>
+
+            {/* Footer Description */}
             {footer.brand?.description && (
               <p className="max-w-sm text-sm leading-7 text-muted-foreground">
                 {footer.brand.description}

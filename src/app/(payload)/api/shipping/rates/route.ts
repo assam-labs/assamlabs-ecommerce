@@ -8,6 +8,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
 const SHIPROCKET_API = 'https://apiv2.shiprocket.in/v1/external'
+
 const QUOTE_VALIDITY_MINUTES = 15
 
 type ShippingItem = {

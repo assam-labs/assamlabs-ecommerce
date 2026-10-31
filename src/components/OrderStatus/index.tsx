@@ -14,7 +14,7 @@ export const OrderStatus: React.FC<Props> = ({ status, className }) => {
         className,
         {
           'bg-primary/10': status === 'processing',
-          'bg-success': status === 'completed',
+          'bg-primary/30': status === 'completed',
         },
       )}
     >

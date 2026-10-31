@@ -8,7 +8,6 @@ import { ArrowRight, Heart, ShoppingCart, Star } from 'lucide-react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 
 type ProductWithReviewSummary = Product & {
   reviewSummary?: {
@@ -148,8 +147,6 @@ export const FeaturedProduct: React.FC<Props> = ({
           product: product.id,
           variant: selectedVariant?.id ?? undefined,
         })
-
-        toast.success('Item added to cart.')
       } finally {
         setIsAddingToCart(false)
       }

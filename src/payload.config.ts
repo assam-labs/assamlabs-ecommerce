@@ -24,6 +24,7 @@ import { fileURLToPath } from 'url'
 import { NavigationLinks } from './collections/NavigationLinks'
 import { PickupAddresses } from './collections/PickupAddresses'
 import { Posts } from './collections/Posts'
+import { ShipmentTracking } from './collections/ShipmentTracking'
 import { ShippingQuotes } from './collections/ShippingQuotes'
 import { SiteFooter } from './globals/SiteFooter'
 import { SiteSettings } from './globals/SiteSettings'
@@ -46,7 +47,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes, NavigationLinks],
+  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes, NavigationLinks, ShipmentTracking],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',

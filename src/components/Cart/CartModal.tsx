@@ -28,25 +28,32 @@ export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = 
 
   const pathname = usePathname()
 
-  // Track the previous quantity and initial server load
   const isInitialCartLoad = useRef(true)
   const prevQuantity = useRef(0)
 
   useEffect(() => {
-    // Close the cart modal when the pathname changes.
     setIsOpen(false)
   }, [pathname])
 
+  useEffect(() => {
+    const handleOpenCart = () => setIsOpen(true)
+
+    window.addEventListener('open-cart-modal', handleOpenCart)
+
+    return () => {
+      window.removeEventListener('open-cart-modal', handleOpenCart)
+    }
+  }, [])
+
   const totalQuantity = useMemo(() => {
     if (!cart || !cart.items || !cart.items.length) return undefined
+
     return cart.items.reduce((quantity, item) => (item.quantity || 0) + quantity, 0)
   }, [cart])
 
-  // NEW: Global listener to open cart when items are added
   useEffect(() => {
     const currentQty = totalQuantity || 0
 
-    // 1. Wait for the cart to hydrate from the server on first load
     if (isInitialCartLoad.current) {
       if (cart) {
         isInitialCartLoad.current = false
@@ -55,12 +62,10 @@ export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = 
       return
     }
 
-    // 2. If auto-open is enabled and the quantity increases, open the drawer
     if (autoOpenCart && currentQty > prevQuantity.current) {
       setIsOpen(true)
     }
 
-    // 3. Keep the ref updated for the next change
     prevQuantity.current = currentQty
   }, [cart, totalQuantity, autoOpenCart])
 
@@ -70,143 +75,160 @@ export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = 
         <OpenCartButton quantity={totalQuantity} />
       </SheetTrigger>
 
-      <SheetContent className="flex flex-col">
-        <SheetHeader>
-          <SheetTitle>My Cart</SheetTitle>
-
-          <SheetDescription>Manage your cart here, add items to view the total.</SheetDescription>
+      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+        {/* Header */}
+        <SheetHeader className="border-b border-border px-5 py-4 text-left sm:px-6">
+          <SheetTitle className="text-lg">My Cart</SheetTitle>
+          <SheetDescription className="text-xs">
+            Manage your cart and review your items.
+          </SheetDescription>
         </SheetHeader>
 
         {!cart || cart?.items?.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 text-center">
-            <ShoppingCart className="h-16" />
-            <p className="text-center text-2xl font-bold">Your cart is empty.</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+            <ShoppingCart className="h-12 w-12 text-muted-foreground" />
+            <p className="text-lg font-semibold">Your cart is empty.</p>
+            <p className="text-sm text-muted-foreground">Add some items to get started.</p>
           </div>
         ) : (
-          <div className="flex grow px-4">
-            <div className="flex w-full flex-col justify-between">
-              <ul className="grow overflow-auto py-4">
-                {cart?.items?.map((item, i) => {
-                  const product = item.product
-                  const variant = item.variant
+          <div className="flex min-h-0 flex-1 flex-col">
+            {/* Cart Items */}
+            <ul className="min-h-0 flex-1 divide-y divide-border overflow-y-auto px-4 sm:px-5">
+              {cart?.items?.map((item, i) => {
+                const product = item.product
+                const variant = item.variant
 
-                  if (typeof product !== 'object' || !item || !product || !product.slug)
-                    return <React.Fragment key={i} />
+                if (typeof product !== 'object' || !item || !product || !product.slug)
+                  return <React.Fragment key={i} />
 
-                  const metaImage =
-                    product.meta?.image && typeof product.meta?.image === 'object'
-                      ? product.meta.image
-                      : undefined
+                const metaImage =
+                  product.meta?.image && typeof product.meta?.image === 'object'
+                    ? product.meta.image
+                    : undefined
 
-                  const firstGalleryImage =
-                    typeof product.gallery?.[0]?.image === 'object'
-                      ? product.gallery?.[0]?.image
-                      : undefined
+                const firstGalleryImage =
+                  typeof product.gallery?.[0]?.image === 'object'
+                    ? product.gallery?.[0]?.image
+                    : undefined
 
-                  let image = firstGalleryImage || metaImage
-                  let price = product.priceInINR
+                let image = firstGalleryImage || metaImage
+                let price = product.priceInINR
 
-                  const isVariant = Boolean(variant) && typeof variant === 'object'
+                const isVariant = Boolean(variant) && typeof variant === 'object'
 
-                  if (isVariant) {
-                    price = variant?.priceInINR
+                if (isVariant) {
+                  price = variant?.priceInINR
 
-                    const imageVariant = product.gallery?.find((galleryItem) => {
-                      if (!galleryItem.variantOption) return false
-                      const variantOptionID =
-                        typeof galleryItem.variantOption === 'object'
-                          ? galleryItem.variantOption.id
-                          : galleryItem.variantOption
+                  const imageVariant = product.gallery?.find((galleryItem) => {
+                    if (!galleryItem.variantOption) return false
 
-                      const hasMatch = variant?.options?.some((option) => {
-                        if (typeof option === 'object') return option.id === variantOptionID
-                        else return option === variantOptionID
-                      })
+                    const variantOptionID =
+                      typeof galleryItem.variantOption === 'object'
+                        ? galleryItem.variantOption.id
+                        : galleryItem.variantOption
 
-                      return hasMatch
+                    return variant?.options?.some((option) => {
+                      if (typeof option === 'object') return option.id === variantOptionID
+                      return option === variantOptionID
                     })
+                  })
 
-                    if (imageVariant && typeof imageVariant.image === 'object') {
-                      image = imageVariant.image
-                    }
+                  if (imageVariant && typeof imageVariant.image === 'object') {
+                    image = imageVariant.image
                   }
+                }
 
-                  return (
-                    <li className="flex w-full flex-col" key={i}>
-                      <div className="relative flex w-full flex-row justify-between px-1 py-4">
-                        <div className="absolute z-40 -mt-2 ml-[55px]">
-                          <DeleteItemButton item={item} />
-                        </div>
-                        <Link
-                          className="z-30 flex flex-row space-x-4"
-                          href={`/products/${(item.product as Product)?.slug}`}
-                        >
-                          <div className="relative h-16 w-16 cursor-pointer overflow-hidden rounded-md border border-neutral-300 bg-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:hover:bg-neutral-800">
-                            {image?.url && (
-                              <Image
-                                alt={image?.alt || product?.title || ''}
-                                className="h-full w-full object-cover"
-                                height={94}
-                                src={image.url}
-                                width={94}
-                              />
-                            )}
-                          </div>
+                return (
+                  <li key={i} className="py-3.5 sm:py-4">
+                    <div className="flex gap-3">
+                      {/* Product Image */}
+                      <Link
+                        href={`/products/${(item.product as Product).slug}`}
+                        className="relative h-[68px] w-[68px] shrink-0 overflow-hidden rounded-md border border-border bg-muted sm:h-20 sm:w-20"
+                      >
+                        {image?.url && (
+                          <Image
+                            alt={image.alt || product.title || ''}
+                            className="h-full w-full object-cover"
+                            height={160}
+                            src={image.url}
+                            width={160}
+                          />
+                        )}
+                      </Link>
 
-                          <div className="flex flex-1 flex-col text-base">
-                            <span className="leading-tight">{product?.title}</span>
-                            {isVariant && variant ? (
-                              <p className="capitalize text-sm text-neutral-500 dark:text-neutral-400">
+                      {/* Product Details */}
+                      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <Link
+                              href={`/products/${(item.product as Product).slug}`}
+                              className="line-clamp-2 text-sm font-medium leading-snug text-foreground hover:text-primary"
+                            >
+                              {product.title}
+                            </Link>
+
+                            {isVariant && variant && (
+                              <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
                                 {variant.options
                                   ?.map((option) => {
                                     if (typeof option === 'object') return option.label
                                     return null
                                   })
+                                  .filter(Boolean)
                                   .join(', ')}
                               </p>
-                            ) : null}
+                            )}
                           </div>
-                        </Link>
-                        <div className="flex h-16 flex-col justify-between">
+
+                          {/* Delete */}
+                          <div className="shrink-0">
+                            <DeleteItemButton item={item} />
+                          </div>
+                        </div>
+
+                        {/* Price and Quantity */}
+                        <div className="flex items-center justify-between gap-2">
                           {typeof price === 'number' && (
                             <Price
                               amount={price}
-                              className="flex justify-end space-y-2 text-right text-sm"
+                              className="text-sm font-semibold text-foreground"
                             />
                           )}
-                          <div className="ml-auto flex h-9 flex-row items-center rounded-lg border">
+
+                          <div className="flex h-8 items-center rounded-md border border-border">
                             <EditItemQuantityButton item={item} type="minus" />
-                            <p className="w-6 text-center">
-                              <span className="w-full text-sm">{item.quantity}</span>
-                            </p>
+
+                            <span className="w-6 text-center text-xs font-medium tabular-nums">
+                              {item.quantity}
+                            </span>
+
                             <EditItemQuantityButton item={item} type="plus" />
                           </div>
                         </div>
                       </div>
-                    </li>
-                  )
-                })}
-              </ul>
-
-              <div className="px-4">
-                <div className="py-4 text-sm text-neutral-500 dark:text-neutral-400">
-                  {typeof cart?.subtotal === 'number' && (
-                    <div className="mb-3 flex items-center justify-between border-b border-neutral-200 pb-1 pt-1 dark:border-neutral-700">
-                      <p>Total</p>
-                      <Price
-                        amount={cart?.subtotal}
-                        className="text-right text-base text-black dark:text-white"
-                      />
                     </div>
-                  )}
+                  </li>
+                )
+              })}
+            </ul>
 
-                  <Button asChild>
-                    <Link className="w-full" href="/checkout">
-                      Proceed to Checkout
-                    </Link>
-                  </Button>
+            {/* Checkout Summary */}
+            <div className="shrink-0 border-t border-border bg-background px-5 pb-5 pt-4 sm:px-6">
+              {typeof cart?.subtotal === 'number' && (
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-sm text-muted-foreground">Subtotal</p>
+
+                  <Price
+                    amount={cart.subtotal}
+                    className="text-base font-semibold text-foreground"
+                  />
                 </div>
-              </div>
+              )}
+
+              <Button asChild className="h-11 w-full">
+                <Link href="/checkout">Proceed to Checkout</Link>
+              </Button>
             </div>
           </div>
         )}

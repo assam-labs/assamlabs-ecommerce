@@ -14,12 +14,31 @@ export const SiteSettings: GlobalConfig = {
 
     fields: [
         {
+            name: 'siteName',
+            type: 'text',
+            label: 'Site Name',
+            defaultValue: 'Site Name',
+            admin: {
+                description: 'The name of your store or website.',
+            },
+        },
+        {
+            name: 'tagline',
+            type: 'text',
+            label: 'Site Tagline',
+            defaultValue: 'Site Tagline',
+            admin: {
+                description: 'A short phrase describing your store or website.',
+            },
+        },
+        {
             name: 'logo',
             type: 'upload',
             relationTo: 'media',
             label: 'Site Logo',
             admin: {
-                description: 'Recommended resolution: 512 × 512 px. Use a square image with a transparent background (PNG or SVG).',
+                description:
+                    'Recommended resolution: 512 × 512 px. Use a square image with a transparent background (PNG or SVG).',
             },
         },
         {
@@ -32,6 +51,34 @@ export const SiteSettings: GlobalConfig = {
                 description:
                     'Select the default address used as the shipment origin when a product has no specific pickup address.',
             },
+        },
+        {
+            type: 'group',
+            name: 'payment',
+            label: 'Payment Settings',
+            fields: [
+                {
+                    name: 'displayName',
+                    type: 'text',
+                    label: 'Payment Display Name',
+                    required: true,
+                    defaultValue: 'My Store',
+                    admin: {
+                        description:
+                            'The store name displayed in the Razorpay checkout window.',
+                    },
+                },
+                {
+                    name: 'description',
+                    type: 'text',
+                    label: 'Payment Description',
+                    defaultValue: 'Order payment',
+                    admin: {
+                        description:
+                            'A short description displayed below the store name in Razorpay checkout.',
+                    },
+                },
+            ],
         },
     ],
 }
