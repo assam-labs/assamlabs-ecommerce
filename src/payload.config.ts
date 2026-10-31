@@ -21,10 +21,12 @@ import {
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
+import { NavigationLinks } from './collections/NavigationLinks'
 import { PickupAddresses } from './collections/PickupAddresses'
 import { Posts } from './collections/Posts'
 import { ShippingQuotes } from './collections/ShippingQuotes'
-import { SiteSettings } from './globals/SiteSettings.tsSiteSettings'
+import { SiteFooter } from './globals/SiteFooter'
+import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 
 
@@ -44,7 +46,7 @@ export default buildConfig({
     },
     user: Users.slug,
   },
-  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes],
+  collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes, NavigationLinks],
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || '',
@@ -94,7 +96,7 @@ export default buildConfig({
   }),
   //email: nodemailerAdapter(),
   endpoints: [],
-  globals: [Header, Footer, SiteSettings],
+  globals: [Header, Footer, SiteSettings, SiteFooter],
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

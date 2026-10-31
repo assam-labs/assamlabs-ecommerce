@@ -80,6 +80,7 @@ export interface Config {
     posts: Post;
     pickupAddresses: PickupAddress;
     'shipping-quotes': ShippingQuote;
+    'navigation-links': NavigationLink;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -117,6 +118,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     pickupAddresses: PickupAddressesSelect<false> | PickupAddressesSelect<true>;
     'shipping-quotes': ShippingQuotesSelect<false> | ShippingQuotesSelect<true>;
+    'navigation-links': NavigationLinksSelect<false> | NavigationLinksSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -140,11 +142,13 @@ export interface Config {
     header: Header;
     footer: Footer;
     'site-settings': SiteSetting;
+    'site-footer': SiteFooter;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'site-footer': SiteFooterSelect<false> | SiteFooterSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1443,6 +1447,35 @@ export interface ShippingQuote {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation-links".
+ */
+export interface NavigationLink {
+  id: number;
+  label: string;
+  /**
+   * Example: /about or https://example.com
+   */
+  href: string;
+  newTab?: boolean | null;
+  seoSettings?: {
+    /**
+     * If disabled, this page will be marked as "noindex".
+     */
+    index?: boolean | null;
+    /**
+     * Include this page in sitemap.xml.
+     */
+    includeInSitemap?: boolean | null;
+    /**
+     * Expected frequency of content updates.
+     */
+    changeFrequency?: ('always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never') | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1513,6 +1546,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'shipping-quotes';
         value: number | ShippingQuote;
+      } | null)
+    | ({
+        relationTo: 'navigation-links';
+        value: number | NavigationLink;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2030,6 +2067,24 @@ export interface ShippingQuotesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation-links_select".
+ */
+export interface NavigationLinksSelect<T extends boolean = true> {
+  label?: T;
+  href?: T;
+  newTab?: T;
+  seoSettings?:
+    | T
+    | {
+        index?: T;
+        includeInSitemap?: T;
+        changeFrequency?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms_select".
  */
 export interface FormsSelect<T extends boolean = true> {
@@ -2514,9 +2569,45 @@ export interface Footer {
 export interface SiteSetting {
   id: number;
   /**
+   * Recommended resolution: 512 × 512 px. Use a square image with a transparent background (PNG or SVG).
+   */
+  logo?: (number | null) | Media;
+  /**
    * Select the default address used as the shipment origin when a product has no specific pickup address.
    */
   defaultPickupAddress: number | PickupAddress;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-footer".
+ */
+export interface SiteFooter {
+  id: number;
+  brand?: {
+    /**
+     * Short description displayed in the footer.
+     */
+    description?: string | null;
+    /**
+     * Copyright text displayed at the bottom of the footer. Use ##brand as a placeholder to automatically insert your website name from Site Settings.
+     */
+    copyrightText?: string | null;
+  };
+  /**
+   * Organize navigation links under different headings.
+   */
+  navGroups?:
+    | {
+        heading: string;
+        /**
+         * Select links from the Navigation Links collection.
+         */
+        links: (number | NavigationLink)[];
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2571,7 +2662,30 @@ export interface FooterSelect<T extends boolean = true> {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  logo?: T;
   defaultPickupAddress?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-footer_select".
+ */
+export interface SiteFooterSelect<T extends boolean = true> {
+  brand?:
+    | T
+    | {
+        description?: T;
+        copyrightText?: T;
+      };
+  navGroups?:
+    | T
+    | {
+        heading?: T;
+        links?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -62,7 +62,7 @@ export default async function Page({ params }: Args) {
   const { hero, layout } = page
 
   return (
-    <article className=" pb-24">
+    <article className=" pb-10">
       <RenderHero {...hero} />
       <Suspense fallback={<div className="h-32 w-full animate-pulse bg-muted/50 rounded-lg" />}>
         <RenderBlocks blocks={layout} />
