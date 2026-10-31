@@ -212,6 +212,12 @@ export const CheckoutPage: React.FC = () => {
           email: email || user?.email || '',
         },
 
+        modal: {
+          ondismiss: () => {
+            setProcessingPayment(false)
+          },
+        },
+
         handler: async (response: unknown) => {
           const payment = response as RazorpayResponse
 
@@ -249,6 +255,7 @@ export const CheckoutPage: React.FC = () => {
 
             router.push(`/checkout/confirm-order?${queryParams.toString()}`)
           } catch (error) {
+            setProcessingPayment(false)
             setError(error instanceof Error ? error.message : 'Unable to confirm your order.')
           }
         },
@@ -257,7 +264,6 @@ export const CheckoutPage: React.FC = () => {
       razorpay.open()
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Unable to initiate payment.')
-    } finally {
       setProcessingPayment(false)
     }
   }, [
@@ -596,6 +602,28 @@ export const CheckoutPage: React.FC = () => {
                   (cart.subtotal || 0) + (selectedShipping?.rate ? selectedShipping.rate * 100 : 0)
                 }
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isProcessingPayment && (
+        <div
+          className="fixed inset-0 z-40 flex items-center justify-center bg-background/60 backdrop-blur-md"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex flex-col items-center gap-5 rounded-lg border bg-card/95 px-10 py-8 shadow-xl animate-in fade-in zoom-in-95 duration-300">
+            <div className="relative flex size-14 items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-4 border-primary/20" />
+              <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-primary" />
+            </div>
+
+            <div className="text-center">
+              <p className="text-lg font-semibold">Please wait</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Processing your payment. Please don't close this page.
+              </p>
             </div>
           </div>
         </div>
