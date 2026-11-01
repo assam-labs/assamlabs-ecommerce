@@ -244,11 +244,7 @@ const BannerView: React.FC<BannerViewProps> = ({
   const link = settings.link
 
   return (
-    <div
-      className={`relative w-full overflow-hidden bg-muted ${
-        mobile ? 'aspect-[4/5]' : 'aspect-[2/1]'
-      }`}
-    >
+    <div className={`relative w-full overflow-hidden  ${mobile ? 'aspect-[4/5]' : 'aspect-[2/1]'}`}>
       <Media
         resource={bannerImage}
         className="absolute inset-0 h-full w-full"

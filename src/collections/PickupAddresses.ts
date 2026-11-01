@@ -1,3 +1,5 @@
+import { adminOnly } from '@/access/adminOnly'
+import { checkRole } from '@/access/utilities'
 import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
 
 export const PickupAddresses: CollectionConfig = {
@@ -12,7 +14,11 @@ export const PickupAddresses: CollectionConfig = {
         group: 'Ecommerce',
     },
     access: {
+        admin: ({ req: { user } }) => checkRole(['admin'], user),
+        create: adminOnly,
         read: () => true,
+        update: adminOnly,
+        delete: adminOnly,
     },
     fields: [
         {

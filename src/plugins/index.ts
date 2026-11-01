@@ -17,6 +17,7 @@ import { Page, Product } from '@/payload-types'
 import { razorpayAdapter } from '@/payments/razorpayAdapter'
 import { getServerSideURL } from '@/utilities/getURL'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { randomInt, randomUUID } from 'node:crypto'
 
 const buildR2URL = ({
   filename,
@@ -125,10 +126,36 @@ export const plugins: Plugin[] = [
         ...defaultCollection,
         admin: {
           ...defaultCollection.admin,
-          useAsTitle: 'id',
+          useAsTitle: 'orderId',
         },
         fields: [
           ...defaultCollection.fields,
+          {
+            name: 'orderId',
+            type: 'text',
+            unique: true,
+            index: true,
+            admin: {
+              position: 'sidebar',
+              readOnly: true,
+            },
+            hooks: {
+              beforeValidate: [
+                ({ value, operation }) => {
+                  if (operation === 'create' && !value) {
+                    const storeCode = '100'
+                    const year = new Date().getFullYear()
+                    const timestamp = Date.now()
+                    const suffix = randomInt(100, 1000)
+
+                    return `${storeCode}-${year}-${timestamp}${suffix}`
+                  }
+
+                  return value
+                },
+              ],
+            },
+          },
           {
             name: 'accessToken',
             type: 'text',
@@ -141,9 +168,10 @@ export const plugins: Plugin[] = [
             hooks: {
               beforeValidate: [
                 ({ value, operation }) => {
-                  if (operation === 'create' || !value) {
-                    return crypto.randomUUID()
+                  if (operation === 'create' && !value) {
+                    return randomUUID()
                   }
+
                   return value
                 },
               ],

@@ -275,6 +275,7 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: ('INR' | 'USD') | null;
+  orderId?: string | null;
   accessToken?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -2458,6 +2459,7 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
+  orderId?: T;
   accessToken?: T;
   updatedAt?: T;
   createdAt?: T;

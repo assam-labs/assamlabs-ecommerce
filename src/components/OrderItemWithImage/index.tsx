@@ -3,7 +3,6 @@ import { Price } from '@/components/Price'
 import { Button } from '@/components/ui/button'
 import type { Media, Order, Product } from '@/payload-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
-import { formatOrderId } from '@/utilities/formatOrderId'
 import { ArrowUpRight, Package } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -21,9 +20,7 @@ export const OrderItemWithImage: React.FC<Props> = ({ order }) => {
       {/* Order metadata */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="font-mono text-xs font-medium tracking-wide">
-            ORDER #{formatOrderId(order.id)}
-          </p>
+          <p className="font-mono text-xs font-medium tracking-wide">ORDER #{order.orderId}</p>
 
           <span className="hidden size-1 rounded-full bg-border sm:block" />
 
@@ -109,7 +106,7 @@ export const OrderItemWithImage: React.FC<Props> = ({ order }) => {
           </div>
 
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/orders/${order.id}`}>
+            <Link href={`/orders/${order.orderId}`}>
               View Order
               <ArrowUpRight className="size-3.5" />
             </Link>

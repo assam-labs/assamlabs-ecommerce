@@ -7,7 +7,6 @@ import { ProductItem } from '@/components/ProductItem'
 import { AddressItem } from '@/components/addresses/AddressItem'
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/utilities/formatDateTime'
-import { formatOrderId } from '@/utilities/formatOrderId'
 import { getServerSideURL } from '@/utilities/getURL'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import configPromise from '@payload-config'
@@ -87,7 +86,7 @@ export default async function Order({ params, searchParams }: PageProps) {
       where: {
         and: [
           {
-            id: {
+            orderId: {
               equals: id,
             },
           },
@@ -127,6 +126,7 @@ export default async function Order({ params, searchParams }: PageProps) {
         createdAt: true,
         updatedAt: true,
         shippingAddress: true,
+        orderId: true,
       },
     })
 
@@ -229,7 +229,7 @@ export default async function Order({ params, searchParams }: PageProps) {
         )}
 
         <h1 className="rounded-md bg-primary/10 px-3 py-1.5 font-mono text-xs tracking-wide sm:text-sm">
-          Order #{formatOrderId(order.id)}
+          Order #{order.orderId}
         </h1>
       </div>
 

@@ -281,8 +281,6 @@ export default async function ProductPage({ params, searchParams }: Args) {
           },
         }
 
-  console.dir(productJsonLd, { depth: null })
-
   const relatedProducts =
     product.relatedProducts?.filter((relatedProduct) => typeof relatedProduct === 'object') ?? []
 
