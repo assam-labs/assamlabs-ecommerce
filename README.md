@@ -1,307 +1,311 @@
 # Payload Ecommerce by Assam Labs
 
-> [!WARNING]
+**An enhanced, open-source ecommerce solution built on top of Payload CMS's official Ecommerce template, designed especially for the Indian market.**
 
-> This template is currently in BETA.
+[![Beta Release](https://img.shields.io/badge/Release-Beta-orange)](https://github.com/)
+[![Open Source](https://img.shields.io/badge/Open%20Source-Free-green)](https://github.com/)
+[![Built with Payload CMS](https://img.shields.io/badge/Built%20with-Payload%20CMS-blue)](https://payloadcms.com/)
 
-This project is built on top of the official [Payload Ecommerce Template](https://github.com/payloadcms/payload/tree/3.x/templates/ecommerce). It extends the original template with production-focused improvements, a redesigned storefront, advanced ecommerce features, and integrations specifically designed for the Indian market.
+Payload Ecommerce by Assam Labs extends the official [Payload CMS Ecommerce template](https://github.com/payloadcms/payload/tree/3.x/templates/ecommerce) with production-focused improvements, a redesigned storefront, advanced product experiences, and integrations for the Indian ecommerce ecosystem.
 
-It includes an enhanced storefront, improved product discovery, advanced product experiences, Google authentication, Razorpay payments, Shiprocket shipping, and much more.
+It comes with out-of-the-box **Razorpay payment integration**, **Shiprocket shipping integration**, and **Google authentication**, along with features that make building and managing an ecommerce store easier.
 
-This template is right for you if you are building an ecommerce project or shop with Payload CMS, especially for the Indian market.
+Our goal is simple: make powerful, production-ready ecommerce features accessible to everyone, completely free and open source.
 
-Developed and maintained by [Assam Labs](https://assamlabs.com/).
+**Developed and maintained by [Assam Labs](https://www.assamlabs.com/).**
 
 ---
 
 ## Table of Contents
 
-- [Quick Start](#quick-start)
-
-- [How it works](#how-it-works)
-
+- [Features](#features)
   - [Storefront Building Blocks](#storefront-building-blocks)
-
-  - [Shop Page](#shop-page)
-
-  - [Product Page](#product-page)
-
+  - [Production-Ready Shop Page](#production-ready-shop-page)
+  - [Advanced Product Page](#advanced-product-page)
   - [Google Authentication](#google-authentication)
-
-  - [Cart and Checkout](#cart-and-checkout)
-
-  - [Razorpay Payments](#razorpay-payments)
-
-  - [Shiprocket Integration](#shiprocket-integration)
-
-  - [Order History and Tracking](#order-history-and-tracking)
-
-  - [Header and Footer](#header-and-footer)
-
+  - [Advanced Cart and Checkout](#advanced-cart-and-checkout)
+  - [Order History and Shipment Tracking](#order-history-and-shipment-tracking)
+  - [Improved Header and Footer](#improved-header-and-footer)
+- [Tech Stack](#tech-stack)
+- [Installation](#installation)
+- [Environment Variables](#environment-variables)
+- [Third-Party Integrations](#third-party-integrations)
 - [Development](#development)
-
-- [Production](#production)
-
+- [Deployment](#deployment)
 - [Contributing](#contributing)
-
+- [Roadmap](#roadmap)
 - [License](#license)
-
 - [About Assam Labs](#about-assam-labs)
 
 ---
 
-## Quick Start
-
-To spin up this project locally, follow these steps:
-
-### Clone
-
-Clone the repository to your machine:
-
-```bash
-
-git clone <YOUR_REPOSITORY_URL>
-
-cd <PROJECT_DIRECTORY>
-
-```
-
-### Development
-
-1. First, clone the repository if you have not done so already.
-
-2. Run `cp .env.example .env` to copy the example environment variables.
-
-3. Run `pnpm install` to install dependencies.
-
-4. Run `pnpm dev` to start the development server.
-
-5. Open `http://localhost:3000` to view the app in your browser.
-
-That's it! Follow the on-screen instructions to log in and create your first admin user. Configure the required third-party integrations before testing the complete checkout workflow.
-
----
-
-## How it works
-
-This project builds on top of the official Payload CMS Ecommerce template and extends its existing architecture with additional ecommerce functionality and storefront improvements.
-
-The original Payload Ecommerce plugin provides the foundation for managing products, variants, carts, orders, and transactions. Assam Labs builds on this foundation to provide a more complete ecommerce experience, with particular attention to the requirements of the Indian market.
+## Features
 
 ### Storefront Building Blocks
 
-The template includes production-ready Payload blocks to help you build modern ecommerce storefronts.
+Build modern, clean ecommerce storefronts using production-ready Payload CMS blocks. Create attractive layouts without having to build every section from scratch.
 
-- **Featured Product Block:** Highlight selected products using a dedicated product presentation layout.
+Available blocks include:
 
-- **Product List Block:** Display products in clean, structured layouts.
+- **Featured Product Block** – Highlight selected products with dedicated product presentation layouts.
+- **Product List Block** – Display products in clean, structured layouts.
+- **Hero Banner with Product Markers** – Add interactive product markers directly to banner images, allowing customers to discover products from the image itself. This is a premium feature on many platforms, but we provide it out of the box.
+- **Search Block** – Add product search functionality to your storefront.
+- **Multiple Product List Styles** – Choose from different product presentation styles to match your store's design.
 
-- **Hero Banner with Product Markers:** Add interactive product markers directly to banner images. Customers can discover featured products from the image itself. Product markers are included out of the box, without requiring an additional paid service or plugin.
+### Production-Ready Shop Page
 
-- **Search Block:** Add product search functionality to your storefront pages.
+A complete shop experience with everything customers need to discover products.
 
-- **Multiple Product List Styles:** Choose from different product presentation styles to suit your storefront design.
-
-### Shop Page
-
-The original Payload Ecommerce template included search functionality, but its implementation could fail because Lexical raw rich-text data was used incorrectly in GraphQL queries. We have fixed the search implementation and improved the overall shop experience.
-
-**Features include:**
-
-- Fully functional product search.
-
+- Fully functional product search bar.
 - Server-side pagination.
-
 - Responsive product cards.
-
 - Improved product listing layouts.
-
 - Better product discovery experience.
 
-### Product Page
+The original Payload Ecommerce template included a search feature, but its implementation was broken because Lexical raw rich-text data was being used incorrectly in GraphQL queries, resulting in errors.
 
-The product page has been redesigned to provide a more complete shopping experience, going beyond a generic ecommerce product layout.
+We fixed the underlying issue and made product search fully functional, providing a more reliable shop experience.
 
-#### Product Variants
+### Advanced Product Page
 
-Display product options in ways that accurately represent individual variations. Supported presentation styles include:
+A redesigned, feature-rich product page that goes beyond a generic ecommerce layout.
 
-- Color swatches that display actual colors.
+- **Product Variants** – Present product variations with different display options:
+  - Color swatches that display actual colors.
+  - Icon-based variants.
+  - Image-based variants.
+  - Improved presentation of custom product variants.
 
-- Icon-based variant options.
+- **PIN Code Serviceability** – Customers can check whether a product can be delivered to their PIN code directly on the product page using Shiprocket.
 
-- Image-based variant options.
+- **Trust Section** – A dedicated section to communicate important information and build customer confidence.
 
-- Improved variant selection interface.
+- **Customer Reviews and Ratings** – An integrated review and rating section to help customers make informed purchasing decisions.
 
-#### Product Serviceability Check
+- **Rich Product Descriptions** – A dedicated product storytelling section supporting images, GIFs, headings, rich text, and more.
 
-Customers can check whether delivery is available to their PIN code directly from the product page using Shiprocket serviceability information.
-
-#### Trust Section
-
-A dedicated trust section helps communicate important information and build customer confidence.
-
-#### Reviews and Ratings
-
-A customer review and rating section allows customers to share their experiences and helps other shoppers make informed purchasing decisions.
-
-#### Rich Product Description
-
-The product description section supports richer content, allowing store owners to tell a better product story. Supported content includes:
-
-- Images and GIFs.
-
-- Headings and structured content layouts.
-
-- Rich text content.
+These improvements give store owners more flexibility to present their products and help customers make confident purchasing decisions.
 
 ### Google Authentication
 
-The original template's basic registration flow did not provide the verified registration experience required for a production ecommerce store. We have introduced Google authentication to improve account security and customer verification.
+A more reliable customer authentication experience with Google login.
 
-**Features include:**
+Previously, the default registration flow did not require email verification, meaning users could register without proving ownership of their email address. This created trust and potential abuse concerns.
+
+We have introduced Google authentication to improve account verification and reduce the risks associated with unverified registrations.
 
 - Login with Google.
-
 - Google-verified customer authentication.
+- Improved registration experience.
+- Reduced exposure to fake accounts and registration abuse.
 
-- Improved customer registration experience.
+### Advanced Cart and Checkout
 
-- Reduced exposure to abuse associated with unverified registrations.
+An improved shopping cart and checkout experience with live shipping calculations.
 
-### Cart and Checkout
-
-The cart and checkout experience has been improved to provide a smoother purchasing workflow. Instead of simply adding the shipping costs of individual products, the system calculates the combined order package dimensions to provide a more accurate shipping estimate.
-
-**Features include:**
-
-- Enhanced shopping cart interface.
-
+- Advanced cart experience.
 - Live shipping-rate calculation through Shiprocket.
-
-- Product weight and dimensions considered during shipping calculations.
-
-- Combined package dimension calculation.
-
-- Virtual packing-box algorithm for estimating package dimensions and volumetric weight.
-
-### Razorpay Payments
-
-The project includes out-of-the-box Razorpay payment integration, making it easier to accept payments from customers in India.
-
-To enable payments, configure your Razorpay credentials in the environment variables. For more information, visit the official [Razorpay Documentation](https://razorpay.com/docs/).
-
-### Shiprocket Integration
-
-Shiprocket is integrated into the ecommerce workflow to handle shipping-related functionality. To use these features, configure your Shiprocket API credentials and pickup address.
-
-**The integration supports:**
-
-- PIN code serviceability checks.
-
-- Live shipping-rate calculation.
-
-- Shipping calculations using product weight and dimensions.
-
+- Product weight and dimensions included in shipping calculations.
 - Combined package dimension estimation.
+- Virtual packing-box algorithm to calculate package dimensions and volumetric weight.
 
+Rather than simply adding the shipping costs of individual products, the system estimates the combined order package dimensions to calculate shipping costs as accurately as possible.
+
+### Order History and Shipment Tracking
+
+A redesigned customer order experience with integrated Shiprocket tracking.
+
+- Premium order history interface.
+- Clear order details and pricing.
+- Integrated Shiprocket shipment tracking.
+- Tracking status and updates directly inside the ecommerce store.
+
+Customers can follow their shipments without leaving the website to visit an external tracking page.
+
+### Improved Header and Footer
+
+A redesigned navigation experience to complete the storefront.
+
+- Modern, responsive header.
+- Improved navigation experience.
+- Functional footer with working navigation links.
+- Fixed footer rendering issues from the original template.
+
+---
+
+## Tech Stack
+
+This project builds on the official Payload CMS Ecommerce template and extends its existing architecture.
+
+**Core:**
+
+- [Payload CMS](https://payloadcms.com/)
+- [Next.js](https://nextjs.org/)
+- [React](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [PostgreSQL](https://www.postgresql.org/)
+
+**Integrations:**
+
+- [Razorpay](https://razorpay.com/) – Payment processing.
+- [Shiprocket](https://www.shiprocket.in/) – Shipping rates, serviceability, and tracking.
+- [Google Identity](https://developers.google.com/identity) – Customer authentication.
+
+---
+
+## Installation
+
+### Prerequisites
+
+Before getting started, make sure you have:
+
+- Node.js.
+- pnpm package manager.
+- PostgreSQL database.
+- Razorpay account for payment processing.
+- Shiprocket account for shipping integration.
+- Google Cloud project with OAuth credentials for Google login.
+
+### Run Locally
+
+Clone the project:
+
+```bash
+git clone <YOUR_REPOSITORY_URL>
+```
+
+Go to the project directory:
+
+```bash
+cd <PROJECT_DIRECTORY>
+```
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+Configure the environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Update the environment variables with your database credentials, Payload secret, and integration credentials.
+
+Generate Payload types:
+
+```bash
+pnpm generate:types
+```
+
+Start the development server:
+
+```bash
+pnpm dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Environment Variables
+
+The project requires environment variables for Payload CMS, the database, authentication, payments, and shipping.
+
+Refer to the `.env.example` file in the repository for the complete and up-to-date list of required variables.
+
+Never commit secret keys or credentials to version control.
+
+---
+
+## Third-Party Integrations
+
+### Razorpay
+
+Razorpay is used for payment processing.
+
+To configure it:
+
+1. Create a Razorpay account.
+2. Generate your API credentials from the Razorpay Dashboard.
+3. Add the credentials to your environment configuration.
+4. Configure and test payments using Razorpay test mode before accepting live payments.
+
+Official documentation: [Razorpay Documentation](https://razorpay.com/docs/)
+
+### Shiprocket
+
+Shiprocket powers shipping-related functionality, including:
+
+- Delivery serviceability checks.
+- Live shipping-rate calculation.
+- Package dimension and volumetric weight estimation.
 - Shipment tracking.
 
-For more information, visit [Shiprocket](https://www.shiprocket.in/).
+To configure it:
 
-### Order History and Tracking
+1. Create a Shiprocket account.
+2. Generate the required API credentials.
+3. Configure your pickup address.
+4. Add your credentials to the environment configuration.
+5. Test shipping rates and tracking before going live.
 
-Customers get a dedicated order history experience with an improved interface. Customers can follow their shipments without needing to visit an external tracking website.
+Official website: [Shiprocket](https://www.shiprocket.in/)
 
-**Features include:**
+### Google Authentication
 
-- Redesigned order history.
+Google login is used for customer authentication.
 
-- Clear order details and pricing.
+To configure it:
 
-- Integrated Shiprocket shipment tracking.
+1. Create a project in Google Cloud Console.
+2. Configure the OAuth consent screen.
+3. Create OAuth client credentials.
+4. Configure the authorized redirect URI.
+5. Add the credentials to your environment configuration.
 
-- Tracking updates directly inside the ecommerce website.
-
-### Header and Footer
-
-The header and footer have been improved to provide a more complete storefront experience.
-
-- **Header:** Modern, responsive design with an improved navigation experience.
-
-- **Footer:** Functional footer with working navigation links, fixing the rendering issues from the original template.
+Official documentation: [Google Identity](https://developers.google.com/identity)
 
 ---
 
 ## Development
 
-To spin up the project locally, follow the [Quick Start](#quick-start).
+To start developing locally, follow the [Installation](#installation) instructions.
 
-### Environment Variables
+When contributing new features or modifying existing functionality, maintain consistency with the existing Payload CMS architecture.
 
-Copy `.env.example` to `.env` and configure the required environment variables.
-
-The project requires configuration for:
-
-- Payload CMS and database connection.
-
-- Authentication and Google OAuth.
-
-- Razorpay payment credentials.
-
-- Shiprocket API credentials.
-
-- Application URL and other required services.
-
-> [!IMPORTANT]
-
-> Refer to `.env.example` for the complete list of environment variables. Never commit secret keys or credentials to version control.
-
-### Database
-
-This project uses the database adapter configured in the Payload configuration. When making schema changes, make sure to follow the appropriate database migration workflow for your environment.
-
-For PostgreSQL, refer to the official [Payload Database Migrations documentation](https://payloadcms.com/docs/database/migrations).
+For Payload CMS documentation, visit [Payload Documentation](https://payloadcms.com/docs).
 
 ---
 
-## Production
+## Deployment
 
 Before deploying your ecommerce store, make sure to:
 
-1. Configure all required environment variables.
-
+1. Configure all required production environment variables.
 2. Configure your production database.
-
 3. Set up Google OAuth credentials with the correct production redirect URLs.
-
 4. Configure Razorpay live credentials.
-
 5. Configure Shiprocket API credentials and pickup address.
-
 6. Test product search, variants, and cart functionality.
-
-7. Verify payment and webhook handling.
-
+7. Verify payment processing and webhook handling.
 8. Test shipping-rate calculation and shipment tracking.
+9. Build and deploy the application.
 
-9. Build and start the application.
-
-**Build the project:**
+Build the project:
 
 ```bash
-
 pnpm build
-
 ```
 
-**Start the production server:**
+Start the production server:
 
 ```bash
-
 pnpm start
-
 ```
 
 For more information, refer to the official [Payload Deployment Documentation](https://payloadcms.com/docs/production/deployment).
@@ -310,21 +314,27 @@ For more information, refer to the official [Payload Deployment Documentation](h
 
 ## Contributing
 
-We welcome contributions from developers who want to improve the open-source ecommerce ecosystem. Whether it's fixing bugs, improving existing features, adding integrations, improving documentation, or suggesting new functionality, your contributions are valuable.
+Contributions are always welcome!
+
+We believe great open-source projects are built by great communities. Whether you want to fix bugs, improve existing features, add integrations, improve documentation, or suggest new functionality, your contributions are valuable.
 
 ### How to Contribute
 
 1. Fork this repository.
-
 2. Create a new branch for your changes.
-
 3. Make your changes.
-
 4. Test your implementation.
-
 5. Submit a pull request with a clear description of your contribution.
 
 Please keep contributions focused and maintain consistency with the existing project architecture.
+
+---
+
+## Roadmap
+
+This project is actively evolving. More improvements, features, and integrations are planned.
+
+You can help shape the roadmap by reporting bugs, suggesting features, and contributing to the project.
 
 ---
 
@@ -338,9 +348,9 @@ This project is open source. Please refer to the repository's `LICENSE` file for
 
 [Assam Labs](https://assamlabs.com/) is a software and product development company based in Assam, Northeast India.
 
-We believe good technology should be accessible and should solve real problems. This project is part of our effort to contribute useful tools and resources to the open-source community. Many features that are commonly offered as premium additions are included here completely free.
+We believe good technology should be accessible and should solve real problems. This project is part of our effort to contribute useful tools and resources to the open-source community.
 
-We hope developers find this project useful, build great products with it, and contribute improvements of their own.
+We are making these ecommerce improvements available for free because we believe developers should have access to a strong foundation without having to pay for every essential feature.
 
 **Built with care by Assam Labs. Made for the open-source community.**
 
