@@ -54,6 +54,24 @@ export const SiteSettings: GlobalConfig = {
         },
         {
             type: 'group',
+            name: 'shipping',
+            label: 'Shipping Settings',
+            fields: [
+                {
+                    name: 'freeShippingThreshold',
+                    type: 'number',
+                    label: 'Free Shipping Above (₹)',
+                    defaultValue: 0,
+                    min: 0,
+                    admin: {
+                        description:
+                            'Orders with a cart subtotal equal to or above this amount qualify for free shipping. Set to 0 to disable free shipping.',
+                    },
+                },
+            ],
+        },
+        {
+            type: 'group',
             name: 'payment',
             label: 'Payment Settings',
             fields: [

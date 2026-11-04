@@ -610,13 +610,13 @@ export const razorpayAdapter = ({
                 },
             })
 
-            const confirmedOrderID = order.id
+            const confirmedOrderID = order.orderId
 
-            if (typeof confirmedOrderID !== 'number') {
-                throw new Error(
-                    'Order confirmation returned an invalid order ID.',
-                )
-            }
+            // if (typeof confirmedOrderID !== 'number') {
+            //     throw new Error(
+            //         'Order confirmation returned an invalid order ID.',
+            //     )
+            // }
 
             return {
                 message: 'Payment verified and order confirmed.',

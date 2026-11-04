@@ -2619,6 +2619,12 @@ export interface SiteSetting {
    * Select the default address used as the shipment origin when a product has no specific pickup address.
    */
   defaultPickupAddress: number | PickupAddress;
+  shipping?: {
+    /**
+     * Orders with a cart subtotal equal to or above this amount qualify for free shipping. Set to 0 to disable free shipping.
+     */
+    freeShippingThreshold?: number | null;
+  };
   payment: {
     /**
      * The store name displayed in the Razorpay checkout window.
@@ -2719,6 +2725,11 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   tagline?: T;
   logo?: T;
   defaultPickupAddress?: T;
+  shipping?:
+    | T
+    | {
+        freeShippingThreshold?: T;
+      };
   payment?:
     | T
     | {
