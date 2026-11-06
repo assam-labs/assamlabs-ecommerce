@@ -157,6 +157,20 @@ export default async function Order({ params, searchParams }: PageProps) {
     notFound()
   }
 
+  const receiptResult = await payload.find({
+    collection: 'receipts',
+    where: {
+      order: {
+        equals: order.id,
+      },
+    },
+    limit: 1,
+    depth: 2,
+    overrideAccess: true,
+  })
+
+  const receipt = receiptResult.docs[0] ?? null
+
   // Retrieve shipment tracking, only for authenticated customers
   let trackingData: TrackingData | null = null
 
@@ -407,6 +421,79 @@ export default async function Order({ params, searchParams }: PageProps) {
               })}
             </ul>
           </div>
+        )}
+
+        {/* Order Breakdown */}
+        {receipt && (
+          <section className="border-t border-border pt-6 sm:pt-8">
+            <h2 className="mb-5 font-mono text-xs uppercase text-muted-foreground sm:text-sm">
+              Order Breakdown
+            </h2>
+
+            <div className="space-y-4">
+              {receipt.items.map((item, index) => {
+                const product = typeof item.product === 'object' ? item.product : null
+
+                const variant = typeof item.variant === 'object' ? item.variant : null
+
+                return (
+                  <div
+                    key={item.id ?? index}
+                    className="flex items-start justify-between gap-4 text-sm"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium">{product?.title || 'Product'}</p>
+
+                      {variant && (
+                        <p className="mt-1 text-xs text-muted-foreground">{variant.title}</p>
+                      )}
+
+                      <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <span>Qty: {item.quantity} ×</span>
+                        <Price amount={item.unitPrice} />
+                      </div>
+                    </div>
+
+                    <Price className="shrink-0 font-medium" amount={item.lineTotal} />
+                  </div>
+                )
+              })}
+            </div>
+
+            <div className="my-5 border-t border-border" />
+
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Subtotal</span>
+                <Price amount={receipt.pricing.subtotal} />
+              </div>
+
+              {receipt.pricing.discount > 0 && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-muted-foreground">Discount</span>
+                  <Price amount={-receipt.pricing.discount} />
+                </div>
+              )}
+
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Shipping</span>
+                <Price amount={receipt.pricing.shippingCharge} />
+              </div>
+
+              <div className="flex justify-between gap-4 border-t border-border pt-4 text-base font-semibold">
+                <span>Total (Incl. All Taxes)</span>
+                <Price amount={receipt.pricing.grandTotal} />
+              </div>
+            </div>
+
+            <p className="mt-4 text-xs text-muted-foreground">
+              Receipt issued on{' '}
+              {formatDateTime({
+                date: receipt.issuedAt,
+                format: 'MMMM dd, yyyy',
+              })}
+            </p>
+          </section>
         )}
 
         {/* Shipping Address */}

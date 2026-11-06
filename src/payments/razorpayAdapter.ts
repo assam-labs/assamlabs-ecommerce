@@ -1,4 +1,3 @@
-
 import type {
     PaymentAdapter,
     PaymentAdapterArgs,
@@ -8,7 +7,7 @@ import {
     randomUUID,
     timingSafeEqual,
 } from 'node:crypto'
-import type { Field, GroupField } from 'payload'
+import type { Field, GroupField, PayloadRequest } from 'payload'
 import Razorpay from 'razorpay'
 
 type RazorpayShippingAddress = Record<string, unknown> & {
@@ -96,6 +95,204 @@ export const razorpayAdapter = ({
         })
     }
 
+    /**
+     * Create a receipt using existing transaction items.
+     *
+     * No transaction fields are added or modified.
+     * Prices are retrieved from the existing product/variant records.
+     */
+    const createReceipt = async ({
+        req,
+        orderID,
+        items,
+        shippingRate,
+    }: {
+        req: PayloadRequest
+        orderID: string | number
+        items: unknown
+        shippingRate: unknown
+    }) => {
+        if (!Array.isArray(items) || items.length === 0) {
+            throw new Error('The confirmed order has no receipt items.')
+        }
+
+        // Prevent duplicate receipts when order confirmation is retried.
+        const existingReceipt = await req.payload.find({
+            collection: 'receipts',
+            where: {
+                order: {
+                    equals: orderID,
+                },
+            },
+            limit: 1,
+            depth: 0,
+            overrideAccess: true,
+            req,
+        })
+
+        if (existingReceipt.docs.length > 0) {
+            return {
+                receipt: existingReceipt.docs[0],
+                existed: true,
+            }
+        }
+
+        const receiptItems = []
+        let subtotal = 0
+
+        for (const rawItem of items) {
+            const item = rawItem as Record<string, unknown>
+
+            const productValue = item.product
+            const variantValue = item.variant
+            const quantity = item.quantity
+
+            const productID =
+                productValue && typeof productValue === 'object'
+                    ? (productValue as { id?: string | number }).id
+                    : productValue
+
+            const variantID =
+                variantValue && typeof variantValue === 'object'
+                    ? (variantValue as { id?: string | number }).id
+                    : variantValue
+
+            if (
+                (typeof productID !== 'string' &&
+                    typeof productID !== 'number') ||
+                !productID ||
+                typeof quantity !== 'number' ||
+                !Number.isSafeInteger(quantity) ||
+                quantity <= 0
+            ) {
+                throw new Error(
+                    'A confirmed order item has invalid product or quantity data.',
+                )
+            }
+
+            let unitPrice: unknown
+
+            if (
+                variantID !== undefined &&
+                variantID !== null &&
+                variantID !== ''
+            ) {
+                if (
+                    typeof variantID !== 'string' &&
+                    typeof variantID !== 'number'
+                ) {
+                    throw new Error(
+                        'A confirmed order item has an invalid variant ID.',
+                    )
+                }
+
+                const variant = await req.payload.findByID({
+                    collection: 'variants',
+                    id: variantID,
+                    depth: 0,
+                    overrideAccess: true,
+                    req,
+                })
+
+                unitPrice = variant.priceInINR
+            } else {
+                const product = await req.payload.findByID({
+                    collection: 'products',
+                    id: productID,
+                    depth: 0,
+                    overrideAccess: true,
+                    req,
+                })
+
+                unitPrice = product.priceInINR
+            }
+
+            if (
+                typeof unitPrice !== 'number' ||
+                !Number.isSafeInteger(unitPrice) ||
+                unitPrice < 0
+            ) {
+                throw new Error(
+                    'A confirmed order item has an invalid INR price.',
+                )
+            }
+
+            const lineTotal = unitPrice * quantity
+
+            if (!Number.isSafeInteger(lineTotal)) {
+                throw new Error(
+                    'A confirmed order item has an invalid line total.',
+                )
+            }
+
+            subtotal += lineTotal
+
+            if (!Number.isSafeInteger(subtotal)) {
+                throw new Error('The receipt subtotal is invalid.')
+            }
+
+            receiptItems.push({
+                product: productID,
+                ...(variantID !== undefined &&
+                    variantID !== null &&
+                    variantID !== ''
+                    ? { variant: variantID }
+                    : {}),
+                quantity,
+                unitPrice,
+                lineTotal,
+            })
+        }
+
+        // Razorpay notes store shipping_rate in rupees.
+        // Receipt amounts are stored in paise.
+        const shippingRateInRupees = Number(shippingRate ?? 0)
+
+        if (
+            !Number.isFinite(shippingRateInRupees) ||
+            shippingRateInRupees < 0
+        ) {
+            throw new Error(
+                'The confirmed order has an invalid shipping charge.',
+            )
+        }
+
+        const shippingCharge = Math.round(
+            shippingRateInRupees * 100,
+        )
+
+        const discount = 0
+        const grandTotal = subtotal - discount + shippingCharge
+
+        if (!Number.isSafeInteger(grandTotal)) {
+            throw new Error('The receipt grand total is invalid.')
+        }
+
+        const receipt = await req.payload.create({
+            collection: 'receipts',
+            data: {
+                order: orderID,
+                issuedAt: new Date().toISOString(),
+                currency: 'INR',
+                items: receiptItems,
+                pricing: {
+                    subtotal,
+                    discount,
+                    shippingCharge,
+                    grandTotal,
+                },
+            },
+            depth: 0,
+            overrideAccess: true,
+            req,
+        })
+
+        return {
+            receipt,
+            existed: false,
+        }
+    }
+
     return {
         name: 'razorpay',
         label,
@@ -113,7 +310,6 @@ export const razorpayAdapter = ({
             } = paymentData
 
             const shippingQuoteHash = shippingAddress?.shippingQuoteHash
-
 
             if (currency?.toUpperCase() !== 'INR') {
                 throw new Error(
@@ -339,7 +535,8 @@ export const razorpayAdapter = ({
 
             // Convert the threshold from rupees to paise.
             const freeShippingThresholdInPaise =
-                Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0
+                Number.isFinite(freeShippingThreshold) &&
+                    freeShippingThreshold > 0
                     ? Math.round(freeShippingThreshold * 100)
                     : 0
 
@@ -360,7 +557,6 @@ export const razorpayAdapter = ({
             const shippingAmount = Math.round(
                 selectedOption.rate * 100,
             )
-
 
             const totalAmount = subtotal + shippingAmount
 
@@ -643,16 +839,69 @@ export const razorpayAdapter = ({
 
             const confirmedOrderID = order.orderId
 
-            // if (typeof confirmedOrderID !== 'number') {
-            //     throw new Error(
-            //         'Order confirmation returned an invalid order ID.',
-            //     )
-            // }
+            // Receipt generation must not affect successful payment confirmation.
+            let receiptStatus:
+                | 'created'
+                | 'already_exists'
+                | 'pending' = 'pending'
+
+            let receiptError:
+                | {
+                    code: string
+                    reference: string
+                }
+                | undefined
+
+            const receiptReference = randomUUID()
+
+            try {
+                const payloadOrderID = order.id
+
+                if (
+                    typeof payloadOrderID !== 'string' &&
+                    typeof payloadOrderID !== 'number'
+                ) {
+                    throw new Error(
+                        'Confirmed order has an invalid Payload ID. Receipt cannot be created.',
+                    )
+                }
+
+                const receiptResult = await createReceipt({
+                    req,
+                    orderID: payloadOrderID,
+                    items: transaction.items,
+                    shippingRate: notes.shipping_rate,
+                })
+
+                receiptStatus = receiptResult.existed
+                    ? 'already_exists'
+                    : 'created'
+            } catch (error) {
+                console.error(
+                    '[Razorpay] Receipt creation failed after order confirmation.',
+                    {
+                        reference: receiptReference,
+                        transactionID: transaction.id,
+                        razorpayOrderID: orderID,
+                        razorpayPaymentID: paymentID,
+                        payloadOrderID: order.id,
+                        publicOrderID: confirmedOrderID,
+                        error,
+                    },
+                )
+
+                receiptError = {
+                    code: 'PAYMENT_CONFIRMED_RECEIPT_PENDING',
+                    reference: receiptReference,
+                }
+            }
 
             return {
                 message: 'Payment verified and order confirmed.',
                 orderID: confirmedOrderID,
                 transactionID: transaction.id,
+                receiptStatus,
+                ...(receiptError ? { receiptError } : {}),
                 ...(typeof order.accessToken === 'string'
                     ? { accessToken: order.accessToken }
                     : {}),

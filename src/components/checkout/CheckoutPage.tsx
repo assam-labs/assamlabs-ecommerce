@@ -28,12 +28,14 @@ import {
   type RatesResponse,
   type SelectedShippingOption,
 } from '@/components/checkout/ShippingOptions'
+import { FreeShippingBanner } from '../FreeShippingBanner'
 
 interface CheckoutPageProps {
   paymentSettings: {
     displayName: string
     description: string
   }
+  threshold: number
 }
 
 type RazorpayResponse = {
@@ -51,7 +53,7 @@ declare global {
   }
 }
 
-export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings }) => {
+export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings, threshold }) => {
   const { user } = useAuth()
   const router = useRouter()
   const { cart } = useCart()
@@ -596,6 +598,8 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings }) =
           <>{/* Your existing shipping address UI remains unchanged */}</>
         )}
 
+        {threshold != 0 && <FreeShippingBanner threshold={threshold} />}
+
         {effectiveShippingAddress && (
           <ShippingOptions
             destinationPincode={effectiveShippingAddress.postalCode}
@@ -619,8 +623,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings }) =
         )}
 
         {error && (
-          <div className="my-8">
-            <Message error={error} />
+          <div className="my-4 space-y-4">
+            <Message
+              className="text-background"
+              error="We couldn't complete your order. If your payment was deducted, please do not make another payment. Contact our support team with your payment details so we can verify the transaction and help you."
+            />
+
             <Button
               onClick={(e) => {
                 e.preventDefault()

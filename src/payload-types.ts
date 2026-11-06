@@ -1502,7 +1502,6 @@ export interface ShipmentTracking {
  */
 export interface Receipt {
   id: number;
-  receiptNumber: string;
   order: number | Order;
   issuedAt: string;
   currency: string;
@@ -1537,17 +1536,6 @@ export interface Receipt {
      * Final amount charged in paise.
      */
     grandTotal: number;
-  };
-  payment: {
-    provider: string;
-    transactionId?: string | null;
-    providerOrderId?: string | null;
-    /**
-     * Amount actually paid, in paise.
-     */
-    amountPaid: number;
-    status: 'pending' | 'paid' | 'failed' | 'refunded' | 'partially-refunded';
-    paidAt?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -2186,7 +2174,6 @@ export interface ShipmentTrackingSelect<T extends boolean = true> {
  * via the `definition` "receipts_select".
  */
 export interface ReceiptsSelect<T extends boolean = true> {
-  receiptNumber?: T;
   order?: T;
   issuedAt?: T;
   currency?: T;
@@ -2207,16 +2194,6 @@ export interface ReceiptsSelect<T extends boolean = true> {
         discount?: T;
         shippingCharge?: T;
         grandTotal?: T;
-      };
-  payment?:
-    | T
-    | {
-        provider?: T;
-        transactionId?: T;
-        providerOrderId?: T;
-        amountPaid?: T;
-        status?: T;
-        paidAt?: T;
       };
   updatedAt?: T;
   createdAt?: T;

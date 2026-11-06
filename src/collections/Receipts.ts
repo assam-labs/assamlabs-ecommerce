@@ -10,10 +10,9 @@ export const Receipts: CollectionConfig = {
     },
 
     admin: {
-        useAsTitle: 'receiptNumber',
+        useAsTitle: 'order',
         group: 'Ecommerce',
         defaultColumns: [
-            'receiptNumber',
             'order',
             'grandTotal',
             'issuedAt',
@@ -24,14 +23,6 @@ export const Receipts: CollectionConfig = {
     timestamps: true,
 
     fields: [
-        // Receipt identity
-        {
-            name: 'receiptNumber',
-            type: 'text',
-            required: true,
-            unique: true,
-            index: true,
-        },
 
         {
             name: 'order',
@@ -40,6 +31,8 @@ export const Receipts: CollectionConfig = {
             required: true,
             unique: true,
             index: true,
+
+
         },
 
         {
@@ -146,56 +139,6 @@ export const Receipts: CollectionConfig = {
             ],
         },
 
-        // Payment snapshot
-        {
-            name: 'payment',
-            type: 'group',
-            fields: [
-                {
-                    name: 'provider',
-                    type: 'text',
-                    required: true,
-                    defaultValue: 'razorpay',
-                },
-                {
-                    name: 'transactionId',
-                    type: 'text',
 
-                    index: true,
-                },
-                {
-                    name: 'providerOrderId',
-                    type: 'text',
-
-                    index: true,
-                },
-                {
-                    name: 'amountPaid',
-                    type: 'number',
-                    required: true,
-                    min: 0,
-                    admin: {
-                        description: 'Amount actually paid, in paise.',
-                    },
-                },
-                {
-                    name: 'status',
-                    type: 'select',
-                    required: true,
-                    defaultValue: 'paid',
-                    options: [
-                        { label: 'Pending', value: 'pending' },
-                        { label: 'Paid', value: 'paid' },
-                        { label: 'Failed', value: 'failed' },
-                        { label: 'Refunded', value: 'refunded' },
-                        { label: 'Partially Refunded', value: 'partially-refunded' },
-                    ],
-                },
-                {
-                    name: 'paidAt',
-                    type: 'date',
-                },
-            ],
-        },
     ],
 }

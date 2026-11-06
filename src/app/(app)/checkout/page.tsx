@@ -22,6 +22,7 @@ export default async function Checkout() {
           displayName: settings.payment?.displayName || 'My Store',
           description: settings.payment?.description || 'Order payment',
         }}
+        threshold={settings.shipping?.freeShippingThreshold ?? 0}
       />
     </div>
   )
