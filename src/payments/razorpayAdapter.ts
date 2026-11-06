@@ -325,11 +325,42 @@ export const razorpayAdapter = ({
                 throw new Error('Invalid shipping rate.')
             }
 
+            // Fetch the current free-shipping threshold from Site Settings.
+            const settings = await req.payload.findGlobal({
+                slug: 'site-settings',
+                depth: 0,
+                overrideAccess: true,
+                req,
+            })
+
+            const freeShippingThreshold = Number(
+                settings.shipping?.freeShippingThreshold ?? 0,
+            )
+
+            // Convert the threshold from rupees to paise.
+            const freeShippingThresholdInPaise =
+                Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0
+                    ? Math.round(freeShippingThreshold * 100)
+                    : 0
+
+            // Verify free-shipping eligibility independently.
+            if (selectedOption.rate === 0) {
+                if (
+                    freeShippingThresholdInPaise === 0 ||
+                    subtotal < freeShippingThresholdInPaise
+                ) {
+                    throw new Error(
+                        'Free shipping eligibility could not be verified. Please refresh your shipping options.',
+                    )
+                }
+            }
+
             // Shipping quote rate is stored in rupees.
             // Razorpay expects the amount in paise.
             const shippingAmount = Math.round(
                 selectedOption.rate * 100,
             )
+
 
             const totalAmount = subtotal + shippingAmount
 

@@ -99,9 +99,9 @@ export async function POST(request: Request) {
             )
         }
 
-        if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+        if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
             return NextResponse.json(
-                { error: 'Provide between 1 and 50 cart items.' },
+                { error: 'Provide between 1 and 100 cart items.' },
                 { status: 400 },
             )
         }
@@ -126,12 +126,26 @@ export async function POST(request: Request) {
             }
         }
 
-        // Get the single default pickup address from Site Settings.
+        // Get Site Settings.
         const settings = await payload.findGlobal({
             slug: 'site-settings',
             depth: 1,
         })
 
+        // Free shipping threshold is configured in rupees.
+        const shippingSettings = (
+            settings as typeof settings & {
+                shipping?: {
+                    freeShippingThreshold?: number | null
+                }
+            }
+        ).shipping
+
+        const freeShippingThreshold = Number(
+            shippingSettings?.freeShippingThreshold ?? 0,
+        )
+
+        // Get the single default pickup address from Site Settings.
         const pickupAddressID = getRelationID(settings.defaultPickupAddress)
 
         if (pickupAddressID === null) {
@@ -162,6 +176,7 @@ export async function POST(request: Request) {
         }
 
         let totalWeightGrams = 0
+        let subtotalInPaise = 0
 
         const packingItems: {
             length: number
@@ -183,6 +198,9 @@ export async function POST(request: Request) {
                 width: product.width,
                 height: product.height,
             }
+
+            // Use the product price initially.
+            let unitPriceInPaise = product.priceInINR
 
             if (product.enableVariants === true) {
                 if (item.variantId == null) {
@@ -213,6 +231,30 @@ export async function POST(request: Request) {
                     width: variant.width,
                     height: variant.height,
                 }
+
+                // Use the selected variant's price.
+                unitPriceInPaise = variant.priceInINR
+            }
+
+            // Validate the price retrieved from Payload.
+            if (
+                typeof unitPriceInPaise !== 'number' ||
+                !Number.isSafeInteger(unitPriceInPaise) ||
+                unitPriceInPaise <= 0
+            ) {
+                return NextResponse.json(
+                    { error: `A valid INR price must be set for "${product.title}".` },
+                    { status: 400 },
+                )
+            }
+
+            subtotalInPaise += unitPriceInPaise * item.quantity
+
+            if (!Number.isSafeInteger(subtotalInPaise)) {
+                return NextResponse.json(
+                    { error: 'The cart subtotal is invalid.' },
+                    { status: 400 },
+                )
             }
 
             if (
@@ -238,6 +280,16 @@ export async function POST(request: Request) {
                 quantity: item.quantity,
             })
         }
+
+        // Check free shipping eligibility.
+        const freeShippingThresholdInPaise =
+            Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0
+                ? Math.round(freeShippingThreshold * 100)
+                : 0
+
+        const qualifiesForFreeShipping =
+            freeShippingThresholdInPaise > 0 &&
+            subtotalInPaise >= freeShippingThresholdInPaise
 
         // Estimate one outer box for the entire cart.
         const box = packIntoBox(packingItems, {
@@ -338,6 +390,16 @@ export async function POST(request: Request) {
             })
             .filter((option) => option !== null)
             .sort((a, b) => a.rate - b.rate)
+
+        // If eligible, make only the cheapest courier free.
+        // Other courier rates remain unchanged.
+        if (qualifiesForFreeShipping && options.length > 0) {
+            options[0] = {
+                ...options[0],
+                rate: 0,
+                courierName: `Free Shipping (Above ₹${freeShippingThreshold.toLocaleString('en-IN')})`,
+            }
+        }
 
         // Find this customer's existing shipping quote.
         const existingQuotes = await payload.find({

@@ -82,6 +82,7 @@ export interface Config {
     'shipping-quotes': ShippingQuote;
     'navigation-links': NavigationLink;
     'shipment-tracking': ShipmentTracking;
+    receipts: Receipt;
     forms: Form;
     'form-submissions': FormSubmission;
     addresses: Address;
@@ -121,6 +122,7 @@ export interface Config {
     'shipping-quotes': ShippingQuotesSelect<false> | ShippingQuotesSelect<true>;
     'navigation-links': NavigationLinksSelect<false> | NavigationLinksSelect<true>;
     'shipment-tracking': ShipmentTrackingSelect<false> | ShipmentTrackingSelect<true>;
+    receipts: ReceiptsSelect<false> | ReceiptsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     addresses: AddressesSelect<false> | AddressesSelect<true>;
@@ -1493,6 +1495,64 @@ export interface ShipmentTracking {
   createdAt: string;
 }
 /**
+ * Permanent purchase and payment snapshots for orders.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "receipts".
+ */
+export interface Receipt {
+  id: number;
+  receiptNumber: string;
+  order: number | Order;
+  issuedAt: string;
+  currency: string;
+  items: {
+    product: number | Product;
+    variant?: (number | null) | Variant;
+    quantity: number;
+    /**
+     * Unit price at purchase time, stored in paise.
+     */
+    unitPrice: number;
+    /**
+     * Quantity multiplied by unit price, stored in paise.
+     */
+    lineTotal: number;
+    id?: string | null;
+  }[];
+  pricing: {
+    /**
+     * Item subtotal in paise.
+     */
+    subtotal: number;
+    /**
+     * Total discount in paise.
+     */
+    discount: number;
+    /**
+     * Shipping amount charged in paise. Zero means free shipping.
+     */
+    shippingCharge: number;
+    /**
+     * Final amount charged in paise.
+     */
+    grandTotal: number;
+  };
+  payment: {
+    provider: string;
+    transactionId?: string | null;
+    providerOrderId?: string | null;
+    /**
+     * Amount actually paid, in paise.
+     */
+    amountPaid: number;
+    status: 'pending' | 'paid' | 'failed' | 'refunded' | 'partially-refunded';
+    paidAt?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
@@ -1572,6 +1632,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'shipment-tracking';
         value: number | ShipmentTracking;
+      } | null)
+    | ({
+        relationTo: 'receipts';
+        value: number | Receipt;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2114,6 +2178,46 @@ export interface ShipmentTrackingSelect<T extends boolean = true> {
   customerOrderId?: T;
   shipmentId?: T;
   awbCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "receipts_select".
+ */
+export interface ReceiptsSelect<T extends boolean = true> {
+  receiptNumber?: T;
+  order?: T;
+  issuedAt?: T;
+  currency?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        unitPrice?: T;
+        lineTotal?: T;
+        id?: T;
+      };
+  pricing?:
+    | T
+    | {
+        subtotal?: T;
+        discount?: T;
+        shippingCharge?: T;
+        grandTotal?: T;
+      };
+  payment?:
+    | T
+    | {
+        provider?: T;
+        transactionId?: T;
+        providerOrderId?: T;
+        amountPaid?: T;
+        status?: T;
+        paidAt?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
