@@ -1,3 +1,4 @@
+import { sendOrderConfirmationEmail } from '@/email/send-order-confirmation'
 import type {
     PaymentAdapter,
     PaymentAdapterArgs,
@@ -286,6 +287,8 @@ export const razorpayAdapter = ({
             overrideAccess: true,
             req,
         })
+
+        // Send email
 
         return {
             receipt,
@@ -839,6 +842,8 @@ export const razorpayAdapter = ({
 
             const confirmedOrderID = order.orderId
 
+
+
             // Receipt generation must not affect successful payment confirmation.
             let receiptStatus:
                 | 'created'
@@ -872,6 +877,11 @@ export const razorpayAdapter = ({
                     items: transaction.items,
                     shippingRate: notes.shipping_rate,
                 })
+
+                // 3. Send confirmation email after receipt creation
+                if (typeof order.orderId === 'string') {
+                    await sendOrderConfirmationEmail(req, order.orderId)
+                }
 
                 receiptStatus = receiptResult.existed
                     ? 'already_exists'
