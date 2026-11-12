@@ -1,4 +1,14 @@
+
 import type { Block, Field } from 'payload'
+
+const aspectRatioOptions = [
+    { label: 'Portrait (9:16)', value: '9:16' },
+    { label: 'Landscape (16:9)', value: '16:9' },
+    { label: 'Standard (4:3)', value: '4:3' },
+    { label: 'Square (1:1)', value: '1:1' },
+    { label: 'Slim (3:1)', value: '3:1' },
+    { label: 'Wide (21:9)', value: '21:9' },
+]
 
 const markerFields: Field[] = [
     {
@@ -69,13 +79,54 @@ const ctaFields: Field[] = [
             { label: 'Bottom Right', value: 'bottom-right' },
         ],
         admin: {
+            description: 'Choose where the CTA button appears on the banner.',
+        },
+    },
+]
+
+const bannerLayoutFields: Field[] = [
+    {
+        name: 'aspectRatio',
+        type: 'select',
+        defaultValue: '2:1',
+        options: [
+            { label: 'Current Default (2:1)', value: '2:1' },
+            ...aspectRatioOptions,
+        ],
+        admin: {
+            description: 'Choose the desktop banner aspect ratio.',
+        },
+    },
+    {
+        name: 'widthLayout',
+        type: 'select',
+        defaultValue: 'container',
+        options: [
+            { label: 'Default Container', value: 'container' },
+            { label: 'Full Width (Edge to Edge)', value: 'full-width' },
+        ],
+        admin: {
             description:
-                'Choose where the CTA button appears on the banner.',
+                'Choose whether the banner stays inside the page container or extends to the full viewport width.',
+        },
+    },
+    {
+        name: 'topSpacing',
+        type: 'select',
+        defaultValue: 'default',
+        options: [
+            { label: 'Default Spacing', value: 'default' },
+            { label: 'No Gap', value: 'none' },
+        ],
+        admin: {
+            description:
+                'Remove the space between the header and this banner when No Gap is selected.',
         },
     },
 ]
 
 const bannerFields: Field[] = [
+    ...bannerLayoutFields,
     {
         name: 'image',
         type: 'upload',
@@ -83,7 +134,7 @@ const bannerFields: Field[] = [
         required: true,
         admin: {
             description:
-                'Desktop banner image. Recommended size: 2400 × 1200 px (2:1 aspect ratio). Use high-quality artwork suitable for full-width displays.',
+                'Desktop banner image. Recommended size depends on the selected aspect ratio. Use high-quality artwork suitable for your chosen layout.',
         },
     },
     {
@@ -139,7 +190,7 @@ const bannerFields: Field[] = [
         defaultValue: false,
         admin: {
             description:
-                'Use a separate mobile banner with its own image, CTA, link, and product markers.',
+                'Use a separate mobile banner with its own image, aspect ratio, CTA, link, and product markers.',
         },
     },
     {
@@ -149,9 +200,21 @@ const bannerFields: Field[] = [
             condition: (_, siblingData) =>
                 Boolean(siblingData?.useMobileBanner),
             description:
-                'Mobile-specific banner settings. These are completely independent from the desktop banner.',
+                'Mobile-specific banner settings. These are independent from the desktop banner.',
         },
         fields: [
+            {
+                name: 'aspectRatio',
+                type: 'select',
+                defaultValue: '4:5',
+                options: [
+                    { label: 'Current Default (4:5)', value: '4:5' },
+                    ...aspectRatioOptions,
+                ],
+                admin: {
+                    description: 'Choose the mobile banner aspect ratio.',
+                },
+            },
             {
                 name: 'image',
                 type: 'upload',
@@ -159,7 +222,7 @@ const bannerFields: Field[] = [
                 required: true,
                 admin: {
                     description:
-                        'Mobile banner image. Recommended size: 1600 × 2000 px (4:5 aspect ratio). Design important content within the central safe area.',
+                        'Mobile banner image. Recommended dimensions depend on the selected aspect ratio.',
                 },
             },
             {
@@ -229,7 +292,7 @@ export const HeroBannersBlock: Block = {
             minRows: 1,
             admin: {
                 description:
-                    'Add multiple banners to create a scrollable promotional carousel. Each banner can have its own CTA, product markers, and mobile version.',
+                    'Add multiple banners to create a scrollable promotional carousel. Each banner can have its own layout, CTA, product markers, and mobile version.',
             },
             fields: bannerFields,
         },

@@ -20,8 +20,11 @@ type CTA = {
   position?: string | null
 }
 
+type AspectRatio = string | null | undefined
+
 type MobileSettings = {
   image?: number | string | null
+  aspectRatio?: AspectRatio
   enableCTA?: boolean | null
   cta?: CTA | null
   enableProductMarkers?: boolean | null
@@ -31,6 +34,9 @@ type MobileSettings = {
 
 type Banner = {
   image: number | string
+  aspectRatio?: AspectRatio
+  widthLayout?: 'container' | 'full-width' | null
+  topSpacing?: 'default' | 'none' | null
   enableCTA?: boolean | null
   cta?: CTA | null
   enableProductMarkers?: boolean | null
@@ -121,6 +127,10 @@ const getPositionClasses = (position?: string | null) => {
     default:
       return 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2'
   }
+}
+
+const getAspectRatio = (ratio: AspectRatio, fallback: string) => {
+  return ratio || fallback
 }
 
 const ProductMarker: React.FC<{ marker: Marker }> = ({ marker }) => {
@@ -243,8 +253,17 @@ const BannerView: React.FC<BannerViewProps> = ({
   const markers = settings.markers || []
   const link = settings.link
 
+  const aspectRatio = mobile
+    ? getAspectRatio(banner.mobile?.aspectRatio, '4:5')
+    : getAspectRatio(banner.aspectRatio, '2:1')
+
   return (
-    <div className={`relative w-full overflow-hidden  ${mobile ? 'aspect-[4/5]' : 'aspect-[2/1]'}`}>
+    <div
+      className="relative w-full overflow-hidden"
+      style={{
+        aspectRatio: aspectRatio.replace(':', ' / '),
+      }}
+    >
       <Media
         resource={bannerImage}
         className="absolute inset-0 h-full w-full"
@@ -292,7 +311,6 @@ export const HeroBanners: React.FC<HeroBannersProps> = ({ banners }) => {
     setActiveIndex(nextIndex)
 
     const carousel = document.getElementById('hero-banners-carousel')
-
     const slide = carousel?.children[nextIndex] as HTMLElement | undefined
 
     slide?.scrollIntoView({
@@ -303,7 +321,7 @@ export const HeroBanners: React.FC<HeroBannersProps> = ({ banners }) => {
   }
 
   return (
-    <section className="container">
+    <section className="relative left-1/2 w-screen max-w-none -translate-x-1/2">
       <div className="relative">
         <div
           id="hero-banners-carousel"
@@ -321,20 +339,32 @@ export const HeroBanners: React.FC<HeroBannersProps> = ({ banners }) => {
           {banners.map((banner, index) => {
             const hasMobileBanner = Boolean(banner.useMobileBanner && banner.mobile?.image)
 
-            return (
-              <div key={banner.id || index} className="min-w-full shrink-0 snap-start">
-                {/* Desktop */}
-                <div className="hidden md:block">
-                  <BannerView banner={banner} />
-                </div>
+            const isFullWidth = banner.widthLayout === 'full-width'
+            const hasTopSpacing = banner.topSpacing !== 'none'
 
-                {/* Mobile */}
-                <div className="block md:hidden">
-                  {hasMobileBanner ? (
-                    <BannerView banner={banner} mobile />
-                  ) : (
-                    <BannerView banner={banner} hideOverlays />
-                  )}
+            return (
+              <div key={banner.id || index} className="w-full min-w-full shrink-0 snap-start">
+                <div
+                  className={[
+                    hasTopSpacing ? 'pt-16' : '',
+                    isFullWidth ? 'w-full' : 'container mx-auto',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {/* Desktop */}
+                  <div className="hidden md:block">
+                    <BannerView banner={banner} />
+                  </div>
+
+                  {/* Mobile */}
+                  <div className="block md:hidden">
+                    {hasMobileBanner ? (
+                      <BannerView banner={banner} mobile />
+                    ) : (
+                      <BannerView banner={banner} hideOverlays />
+                    )}
+                  </div>
                 </div>
               </div>
             )

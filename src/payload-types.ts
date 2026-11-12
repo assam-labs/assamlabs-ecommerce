@@ -581,12 +581,24 @@ export interface Page {
       }
     | {
         /**
-         * Add multiple banners to create a scrollable promotional carousel. Each banner can have its own CTA, product markers, and mobile version.
+         * Add multiple banners to create a scrollable promotional carousel. Each banner can have its own layout, CTA, product markers, and mobile version.
          */
         banners?:
           | {
               /**
-               * Desktop banner image. Recommended size: 2400 × 1200 px (2:1 aspect ratio). Use high-quality artwork suitable for full-width displays.
+               * Choose the desktop banner aspect ratio.
+               */
+              aspectRatio?: ('2:1' | '9:16' | '16:9' | '4:3' | '1:1' | '3:1' | '21:9') | null;
+              /**
+               * Choose whether the banner stays inside the page container or extends to the full viewport width.
+               */
+              widthLayout?: ('container' | 'full-width') | null;
+              /**
+               * Remove the space between the header and this banner when No Gap is selected.
+               */
+              topSpacing?: ('default' | 'none') | null;
+              /**
+               * Desktop banner image. Recommended size depends on the selected aspect ratio. Use high-quality artwork suitable for your chosen layout.
                */
               image: number | Media;
               /**
@@ -651,15 +663,19 @@ export interface Page {
                */
               link?: string | null;
               /**
-               * Use a separate mobile banner with its own image, CTA, link, and product markers.
+               * Use a separate mobile banner with its own image, aspect ratio, CTA, link, and product markers.
                */
               useMobileBanner?: boolean | null;
               /**
-               * Mobile-specific banner settings. These are completely independent from the desktop banner.
+               * Mobile-specific banner settings. These are independent from the desktop banner.
                */
               mobile?: {
                 /**
-                 * Mobile banner image. Recommended size: 1600 × 2000 px (4:5 aspect ratio). Design important content within the central safe area.
+                 * Choose the mobile banner aspect ratio.
+                 */
+                aspectRatio?: ('4:5' | '9:16' | '16:9' | '4:3' | '1:1' | '3:1' | '21:9') | null;
+                /**
+                 * Mobile banner image. Recommended dimensions depend on the selected aspect ratio.
                  */
                 image: number | Media;
                 /**
@@ -1800,6 +1816,9 @@ export interface PagesSelect<T extends boolean = true> {
               banners?:
                 | T
                 | {
+                    aspectRatio?: T;
+                    widthLayout?: T;
+                    topSpacing?: T;
                     image?: T;
                     enableCTA?: T;
                     cta?:
@@ -1823,6 +1842,7 @@ export interface PagesSelect<T extends boolean = true> {
                     mobile?:
                       | T
                       | {
+                          aspectRatio?: T;
                           image?: T;
                           enableCTA?: T;
                           cta?:

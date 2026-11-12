@@ -15,6 +15,7 @@ import React, { Fragment } from 'react'
 
 import type { Page } from '../payload-types'
 
+import { cn } from '@/utilities/cn'
 import { HeroBannersBlock } from './HeroBanners/Component'
 import { ProductGridBlock } from './ProductGridBlock/Component'
 import { SearchBlock } from './Search/Component'
@@ -54,7 +55,7 @@ export const RenderBlocks: React.FC<{
 
             if (Block) {
               return (
-                <div className="my-16" key={index}>
+                <div className={cn('my-16', blockType === 'heroBanners' && 'mt-0')} key={index}>
                   {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
                   {/* @ts-ignore - weird type mismatch here */}
                   <Block id={toKebabCase(blockName!)} {...block} />
