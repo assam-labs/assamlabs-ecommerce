@@ -3,14 +3,13 @@ import type { Metadata } from 'next'
 import type { Page, Product } from '../payload-types'
 import { mergeOpenGraph } from './mergeOpenGraph'
 
-const SITE_NAME = process.env.SITE_NAME || 'Assam Labs'
-const COMPANY_NAME = process.env.COMPANY_NAME || SITE_NAME
+const SITE_NAME = process.env.SITE_NAME || 'Online Store'
 const TWITTER_CREATOR = process.env.TWITTER_CREATOR
 const TWITTER_SITE = process.env.TWITTER_SITE
 
 const DEFAULT_TITLE = SITE_NAME
 const DEFAULT_DESCRIPTION =
-  `${COMPANY_NAME} builds software and digital products.`
+  'Explore a wide range of products, discover great finds, and enjoy a simple and secure online shopping experience.'
 
 const getAbsoluteUrl = (path: string) => {
   const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL
@@ -32,8 +31,7 @@ export const generateMeta = async ({
   pathname = '/',
 }: GenerateMetaArgs): Promise<Metadata> => {
   const title = doc?.meta?.title || doc?.title || DEFAULT_TITLE
-  const description =
-    doc?.meta?.description || DEFAULT_DESCRIPTION
+  const description = doc?.meta?.description || DEFAULT_DESCRIPTION
 
   const canonicalUrl = getAbsoluteUrl(pathname)
 

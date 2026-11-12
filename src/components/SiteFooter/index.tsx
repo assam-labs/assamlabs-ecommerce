@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { getPayload } from 'payload'
 import { CompanyCredit } from './CompanyCredit'
 
-const { COMPANY_NAME, SITE_NAME } = process.env
+const { SITE_NAME } = process.env
 
 export async function SiteFooterComponent() {
   const payload = await getPayload({ config: configPromise })
@@ -20,7 +20,7 @@ export async function SiteFooterComponent() {
     }),
   ])
 
-  const copyrightName = COMPANY_NAME || SITE_NAME || ''
+  const copyrightName = SITE_NAME || ''
   const navGroups = footer.navGroups || []
 
   const copyrightText = footer.brand?.copyrightText || '© ##brand. All rights reserved.'
