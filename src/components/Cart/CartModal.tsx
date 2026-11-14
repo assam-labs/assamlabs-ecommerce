@@ -31,6 +31,12 @@ export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = 
   const isInitialCartLoad = useRef(true)
   const prevQuantity = useRef(0)
 
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+  }, [])
+
   useEffect(() => {
     setIsOpen(false)
   }, [pathname])
@@ -72,7 +78,7 @@ export function CartModal({ autoOpenCart = true }: { autoOpenCart?: boolean } = 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
       <SheetTrigger asChild>
-        <OpenCartButton quantity={totalQuantity} />
+        <OpenCartButton quantity={isMounted ? totalQuantity : undefined} />
       </SheetTrigger>
 
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
