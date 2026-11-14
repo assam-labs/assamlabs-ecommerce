@@ -32,13 +32,18 @@ export async function SiteFooterComponent() {
   const siteName = settings.siteName
   const tagline = settings.tagline
 
+  const showSiteName = footer.showSiteName !== false
+  const showTagline = footer.showTagline !== false
+
+  const showBrandText = (showSiteName && !!siteName) || (showTagline && !!tagline)
+
   return (
     <footer className="border-t border-border bg-background">
       <div className="container">
         {/* Main Footer */}
         <div className="grid gap-10 py-12 md:gap-12 md:py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-20">
           {/* Brand */}
-          <div className="flex w-full max-w-md flex-col items-start gap-5">
+          <div className="flex w-full max-w-md flex-col items-start gap-2">
             <Link
               href="/"
               aria-label={`${siteName || SITE_NAME || 'Home'} homepage`}
@@ -57,15 +62,15 @@ export async function SiteFooterComponent() {
               )}
 
               {/* Site Name and Tagline */}
-              {(siteName || tagline) && (
+              {showBrandText && (
                 <div className="flex min-w-0 flex-col gap-1">
-                  {siteName && (
+                  {showSiteName && siteName && (
                     <span className="text-xl font-bold leading-tight text-foreground sm:text-2xl">
                       {siteName}
                     </span>
                   )}
 
-                  {tagline && (
+                  {showTagline && tagline && (
                     <span className="text-sm leading-relaxed text-muted-foreground sm:text-base">
                       {tagline}
                     </span>

@@ -1,3 +1,4 @@
+
 import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
@@ -10,6 +11,18 @@ export const Header: GlobalConfig = {
     update: adminOnly,
   },
   fields: [
+    {
+      type: 'checkbox',
+      name: 'showSiteName',
+      label: 'Show Site Name',
+      defaultValue: true,
+    },
+    {
+      type: 'checkbox',
+      name: 'showTagline',
+      label: 'Show Site Tagline',
+      defaultValue: true,
+    },
     {
       name: 'navItems',
       type: 'array',

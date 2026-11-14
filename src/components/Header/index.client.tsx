@@ -16,7 +16,10 @@ import { MobileMenu } from './MobileMenu'
 const PRIMARY_NAV_LIMIT = 5
 
 type Props = {
-  header: Header
+  header: Header & {
+    showSiteName?: boolean | null
+    showTagline?: boolean | null
+  }
   siteSettings: {
     siteName?: string | null
     tagline?: string | null
@@ -52,7 +55,7 @@ export function HeaderClient({ header, siteSettings }: Props) {
           <Link
             href="/"
             aria-label={`${siteName || 'Home'} homepage`}
-            className="flex min-w-0 shrink-0 items-center gap-3 transition-opacity hover:opacity-80"
+            className="flex min-w-0 shrink items-center gap-3 transition-opacity hover:opacity-80"
           >
             {logo?.url && (
               <Image
@@ -60,20 +63,21 @@ export function HeaderClient({ header, siteSettings }: Props) {
                 alt={logo.alt || siteName || 'Site logo'}
                 width={logo.width || 160}
                 height={logo.height || 48}
-                className="h-10 w-auto max-w-14 shrink-0 object-contain sm:h-12 sm:max-w-16"
+                className="h-10 w-auto max-w-none shrink-0 object-contain sm:h-12"
                 unoptimized
               />
             )}
 
-            {(siteName || tagline) && (
+            {((header.showSiteName !== false && siteName) ||
+              (header.showTagline !== false && tagline)) && (
               <div className="flex min-w-0 flex-col gap-0.5">
-                {siteName && (
+                {header.showSiteName !== false && siteName && (
                   <span className="truncate text-base font-bold leading-tight text-foreground sm:text-lg">
                     {siteName}
                   </span>
                 )}
 
-                {tagline && (
+                {header.showTagline !== false && tagline && (
                   <span className="hidden max-w-48 truncate text-xs leading-tight text-muted-foreground sm:block">
                     {tagline}
                   </span>

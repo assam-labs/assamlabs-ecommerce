@@ -261,7 +261,6 @@ export function BuyBox({
             variant: selectedVariant?.id ?? undefined,
           })
         }
-        toast.success(`Added ${quantity} item(s) to cart.`)
       } finally {
         setIsAddingToCart(false)
       }

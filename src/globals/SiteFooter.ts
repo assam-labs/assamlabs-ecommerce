@@ -1,3 +1,4 @@
+
 import type { GlobalConfig } from 'payload'
 
 import { adminOnly } from '@/access/adminOnly'
@@ -15,6 +16,18 @@ export const SiteFooter: GlobalConfig = {
     },
 
     fields: [
+        {
+            type: 'checkbox',
+            name: 'showSiteName',
+            label: 'Show Site Name',
+            defaultValue: true,
+        },
+        {
+            type: 'checkbox',
+            name: 'showTagline',
+            label: 'Show Site Tagline',
+            defaultValue: true,
+        },
         {
             type: 'group',
             name: 'brand',

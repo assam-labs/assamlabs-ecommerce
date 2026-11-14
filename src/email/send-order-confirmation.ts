@@ -2,13 +2,18 @@
 import type { PayloadRequest } from 'payload'
 import { orderConfirmationEmail } from './templates/order-confirmation'
 
-const formatINR = (amountInPaise: number) =>
-    new Intl.NumberFormat('en-IN', {
+const formatINR = (amount?: number | string | null): string => {
+    const value = Number(amount ?? 0)
+
+    return new Intl.NumberFormat('en-IN', {
         style: 'currency',
         currency: 'INR',
-    }).format(amountInPaise / 100)
+    }).format(Number.isFinite(value) ? value / 100 : 0)
+}
 
-const getAddress = (address: Record<string, unknown> | null | undefined) => {
+const getAddress = (
+    address?: Record<string, unknown> | null,
+): string => {
     if (!address) return ''
 
     return [
@@ -22,8 +27,98 @@ const getAddress = (address: Record<string, unknown> | null | undefined) => {
         address.postalCode,
         address.country,
     ]
+        .filter(
+            (value): value is string | number =>
+                typeof value === 'string' || typeof value === 'number',
+        )
+        .map(String)
         .filter(Boolean)
         .join(', ')
+}
+
+const getWebsiteUrl = (): string | null => {
+    const value = process.env.NEXT_PUBLIC_SERVER_URL?.trim()
+
+    if (!value) return null
+
+    try {
+        const url = new URL(value)
+
+        return url.toString().replace(/\/+$/, '')
+    } catch {
+        return null
+    }
+}
+
+const getLogoUrl = (
+    logo: unknown,
+    websiteUrl: string | null,
+): string | null => {
+    if (!logo || typeof logo !== 'object') return null
+
+    const mediaUrl = (logo as { url?: unknown }).url
+
+    if (typeof mediaUrl !== 'string' || !mediaUrl.trim()) {
+        return null
+    }
+
+    try {
+        const url = websiteUrl
+            ? new URL(mediaUrl, websiteUrl)
+            : new URL(mediaUrl)
+
+        // Email templates should use HTTPS image URLs.
+        if (url.protocol !== 'https:') return null
+
+        return url.toString()
+    } catch {
+        return null
+    }
+}
+
+const getCustomerEmail = (order: any): string | null => {
+    const customer =
+        order.customer && typeof order.customer === 'object'
+            ? order.customer
+            : null
+
+    const email = customer?.email || order.customerEmail
+
+    return typeof email === 'string' && email.trim()
+        ? email.trim()
+        : null
+}
+
+const getCustomerName = (order: any): string => {
+    const customer =
+        order.customer && typeof order.customer === 'object'
+            ? order.customer
+            : null
+
+    const name = customer?.name
+
+    if (typeof name === 'string' && name.trim()) {
+        return name.trim()
+    }
+
+    const addressName = [
+        order.shippingAddress?.firstName,
+        order.shippingAddress?.lastName,
+    ]
+        .filter((value: unknown) => typeof value === 'string' && value.trim())
+        .join(' ')
+
+    return addressName || 'Customer'
+}
+
+const getOrderDate = (value: unknown): string => {
+    if (!value) return ''
+
+    const date = new Date(value as string | number)
+
+    if (Number.isNaN(date.getTime())) return ''
+
+    return date.toLocaleDateString('en-IN')
 }
 
 export async function sendOrderConfirmationEmail(
@@ -31,7 +126,7 @@ export async function sendOrderConfirmationEmail(
     orderId: string,
 ): Promise<void> {
     try {
-        // Find the order using its public orderId, NOT its Payload id.
+        // Find the order using its public orderId.
         const orderResult = await req.payload.find({
             collection: 'orders',
             where: {
@@ -51,7 +146,7 @@ export async function sendOrderConfirmationEmail(
             throw new Error(`Order not found: ${orderId}`)
         }
 
-        // Use the internal order id only for the receipt relationship.
+        // Find the receipt using the internal Payload order ID.
         const receiptResult = await req.payload.find({
             collection: 'receipts',
             where: {
@@ -71,59 +166,94 @@ export async function sendOrderConfirmationEmail(
             throw new Error(`Receipt not found for order: ${orderId}`)
         }
 
-        const customer = order.customer
-
-        const customerEmail =
-            customer && typeof customer === 'object'
-                ? customer.email
-                : order.customerEmail
+        const customerEmail = getCustomerEmail(order)
 
         if (!customerEmail) {
-            throw new Error(`Customer email not found for order: ${orderId}`)
+            throw new Error(
+                `Customer email not found for order: ${orderId}`,
+            )
         }
 
-        const customerName =
-            customer?.name ||
-            [
-                order.shippingAddress?.firstName,
-                order.shippingAddress?.lastName,
-            ]
-                .filter(Boolean)
-                .join(' ') ||
-            'Customer'
+        // Fetch global site settings, including the populated logo.
+        const siteSettings = await req.payload.findGlobal({
+            slug: 'site-settings',
+            depth: 2,
+            overrideAccess: true,
+            req,
+        }) as any
 
-        const items = (receipt.items || []).map((item: any) => ({
-            name:
-                item.product && typeof item.product === 'object'
-                    ? item.product.title
-                    : 'Product',
-            variant:
-                item.variant && typeof item.variant === 'object'
-                    ? item.variant.title
-                    : null,
-            quantity: item.quantity,
-            unitPrice: formatINR(item.unitPrice),
-            total: formatINR(item.lineTotal),
-        }))
+        const websiteUrl = getWebsiteUrl()
 
-        const pricing = receipt.pricing
+        const logo = getLogoUrl(
+            siteSettings?.logo,
+            websiteUrl,
+        )
 
-        // Website base URL from environment variables.
-        const websiteUrl = process.env.NEXT_PUBLIC_SERVER_URL?.replace(/\/+$/, '')
+        const siteName =
+            typeof siteSettings?.siteName === 'string' &&
+                siteSettings.siteName.trim()
+                ? siteSettings.siteName.trim()
+                : process.env.SITE_NAME?.trim() || 'Online Store'
+
+        // Build receipt items safely.
+        const items = (Array.isArray(receipt.items) ? receipt.items : [])
+            .map((item: any) => {
+                const product =
+                    item?.product && typeof item.product === 'object'
+                        ? item.product
+                        : null
+
+                const variant =
+                    item?.variant && typeof item.variant === 'object'
+                        ? item.variant
+                        : null
+
+                return {
+                    name:
+                        typeof product?.title === 'string' &&
+                            product.title.trim()
+                            ? product.title.trim()
+                            : 'Product',
+
+                    variant:
+                        typeof variant?.title === 'string' &&
+                            variant.title.trim()
+                            ? variant.title.trim()
+                            : null,
+
+                    quantity: Math.max(0, Number(item?.quantity) || 0),
+
+                    unitPrice: formatINR(item?.unitPrice),
+
+                    total: formatINR(item?.lineTotal),
+                }
+            })
+
+        const pricing = receipt.pricing || {}
 
         const { subject, html } = orderConfirmationEmail({
-            siteName: process.env.SITE_NAME || 'Online Store',
+            siteName,
             websiteUrl,
-            orderUrl: websiteUrl ? `${websiteUrl}/orders` : null,
+            logo,
+            orderUrl: websiteUrl
+                ? `${websiteUrl}/orders`
+                : null,
 
-            customerName,
-            orderId: order.orderId,
-            orderDate: new Date(receipt.issuedAt).toLocaleDateString('en-IN'),
+            customerName: getCustomerName(order),
+            orderId:
+                typeof order.orderId === 'string'
+                    ? order.orderId
+                    : orderId,
+
+            orderDate: getOrderDate(receipt.issuedAt),
+
             items,
+
             subtotal: formatINR(pricing.subtotal),
             shipping: formatINR(pricing.shippingCharge),
             discount: formatINR(pricing.discount),
             total: formatINR(pricing.grandTotal),
+
             shippingAddress: getAddress(order.shippingAddress),
         })
 
@@ -133,9 +263,14 @@ export async function sendOrderConfirmationEmail(
             html,
         })
 
-        console.info(`[Email] Order confirmation sent for ${orderId}`)
+        console.info(
+            `[Email] Order confirmation sent for ${orderId}`,
+        )
     } catch (error) {
-        // Email failure must not interrupt successful order confirmation.
-        console.error(`[Email] Failed to send confirmation for ${orderId}`, error)
+        // Email failure must never interrupt successful order confirmation.
+        console.error(
+            `[Email] Failed to send confirmation for ${orderId}`,
+            error,
+        )
     }
 }

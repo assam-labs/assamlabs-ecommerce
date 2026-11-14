@@ -2656,6 +2656,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface Header {
   id: number;
+  showSiteName?: boolean | null;
+  showTagline?: boolean | null;
   navItems?:
     | {
         link: {
@@ -2745,6 +2747,8 @@ export interface SiteSetting {
  */
 export interface SiteFooter {
   id: number;
+  showSiteName?: boolean | null;
+  showTagline?: boolean | null;
   brand?: {
     /**
      * Short description displayed in the footer.
@@ -2776,6 +2780,8 @@ export interface SiteFooter {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
+  showSiteName?: T;
+  showTagline?: T;
   navItems?:
     | T
     | {
@@ -2846,6 +2852,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "site-footer_select".
  */
 export interface SiteFooterSelect<T extends boolean = true> {
+  showSiteName?: T;
+  showTagline?: T;
   brand?:
     | T
     | {
