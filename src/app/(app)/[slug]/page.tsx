@@ -3,7 +3,6 @@ import { Suspense } from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { homeStaticData } from '@/endpoints/seed/home-static'
-import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import configPromise from '@payload-config'
 import { draftMode } from 'next/headers'
@@ -63,7 +62,6 @@ export default async function Page({ params }: Args) {
 
   return (
     <article className=" pb-10">
-      <RenderHero {...hero} />
       <Suspense fallback={<div className="h-32 w-full animate-pulse bg-muted/50 rounded-lg" />}>
         <RenderBlocks blocks={layout} />
       </Suspense>
