@@ -116,7 +116,8 @@ export function BuyBox({
 
       setDeliveryResult(data)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Unable to check delivery')
+      console.error('[Delivery Check Error]', error)
+      toast.error('Unable to check delivery')
     } finally {
       setIsCheckingDelivery(false)
     }
