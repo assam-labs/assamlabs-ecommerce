@@ -41,7 +41,7 @@ export const OrderItem: React.FC<Props> = ({ order }) => {
       </div>
 
       <Button variant="outline" asChild className="self-start sm:self-auto">
-        <Link href={`/orders/${order.id}`}>View Order</Link>
+        <Link href={`/orders/${order.orderId}`}>View Order</Link>
       </Button>
     </div>
   )

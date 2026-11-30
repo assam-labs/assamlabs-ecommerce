@@ -6,7 +6,7 @@ import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SiteFooterComponent } from '@/components/SiteFooter'
 import { Providers } from '@/providers'
-import { DM_Sans } from 'next/font/google'
+import localFont from 'next/font/local'
 
 import './globals3.css'
 
@@ -51,15 +51,26 @@ export const metadata: Metadata = {
   },
 }
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
+const dmSans = localFont({
+  src: [
+    {
+      path: '../../../public/fonts/DMSans-VariableFont.ttf',
+      weight: '100 900',
+      style: 'normal',
+    },
+    {
+      path: '../../../public/fonts/DMSans-Italic-VariableFont.ttf',
+      weight: '100 900',
+      style: 'italic',
+    },
+  ],
   variable: '--font-dm-sans',
 })
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html className={dmSans.variable} lang="en" suppressHydrationWarning data-theme="light">
-      <body>
+    <html className={`${dmSans.variable}`} lang="en" suppressHydrationWarning data-theme="light">
+      <body className="antialiased">
         <Providers>
           <AdminBar />
           <LivePreviewListener />

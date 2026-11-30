@@ -18,8 +18,8 @@ importers:
         specifier: 3.92.1
         version: 3.92.1(payload@3.92.1(graphql@16.14.2)(typescript@5.7.2))
       '@payloadcms/email-resend':
-        specifier: ^3.93.0
-        version: 3.93.0(payload@3.92.1(graphql@16.14.2)(typescript@5.7.2))
+        specifier: 3.92.1
+        version: 3.92.1(payload@3.92.1(graphql@16.14.2)(typescript@5.7.2))
       '@payloadcms/live-preview-react':
         specifier: 3.92.1
         version: 3.92.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -1886,11 +1886,11 @@ packages:
     peerDependencies:
       payload: 3.92.1
 
-  '@payloadcms/email-resend@3.93.0':
-    resolution: {integrity: sha512-w7lziCAwrrasjkBoEqtgDc13zr++0FV9So7gaJh4LJ4V4oz3es29h846nEzPLfKEbQ0piHQHQKDdZhVDmCk1LQ==}
+  '@payloadcms/email-resend@3.92.1':
+    resolution: {integrity: sha512-euupAbAw6ProQ0qWUouRQlCTvO1hseBYvcnkUsNdmxwgBzkDGRGqe1uEjwGYtVBT+dkmdFQGJZB0IMwcamd+3w==}
     engines: {node: ^22.23.4 || >=24.22.1}
     peerDependencies:
-      payload: 3.93.0
+      payload: 3.92.1
 
   '@payloadcms/graphql@3.92.1':
     resolution: {integrity: sha512-JBDgK5HnjwbJ0IIP5nVXZahpFRLNm5QMoewcvbpulPbTAVsmIAaSieY+EPoX6jYQ3ErNPEo9VkTYN102hbpGAw==}
@@ -7620,7 +7620,7 @@ snapshots:
       nodemailer: 10.3.1
       payload: 3.92.1(graphql@16.14.2)(typescript@5.7.2)
 
-  '@payloadcms/email-resend@3.93.0(payload@3.92.1(graphql@16.14.2)(typescript@5.7.2))':
+  '@payloadcms/email-resend@3.92.1(payload@3.92.1(graphql@16.14.2)(typescript@5.7.2))':
     dependencies:
       payload: 3.92.1(graphql@16.14.2)(typescript@5.7.2)
 

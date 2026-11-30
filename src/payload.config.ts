@@ -45,6 +45,7 @@ export default buildConfig({
       beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
 
     },
+
     user: Users.slug,
   },
   collections: [Users, Pages, Categories, Media, Reviews, Posts, PickupAddresses, ShippingQuotes, NavigationLinks, ShipmentTracking, Receipts],

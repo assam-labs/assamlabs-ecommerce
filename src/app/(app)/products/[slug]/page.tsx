@@ -292,6 +292,7 @@ export default async function ProductPage({ params, searchParams }: Args) {
         }}
         type="application/ld+json"
       />
+
       <div className="container pt-8 pb-8">
         <Button asChild variant="ghost" className="mb-4">
           <Link href="/shop">
@@ -299,7 +300,7 @@ export default async function ProductPage({ params, searchParams }: Args) {
             All products
           </Link>
         </Button>
-        <div className="flex flex-col gap-12 rounded-lg border p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
+        <div className="flex flex-col gap-12 rounded-lg border p-4 py-8 sm:p-8 md:py-12 lg:flex-row lg:gap-8 bg-primary-foreground">
           <div className="h-full w-full basis-full lg:basis-1/2">
             <Suspense
               fallback={
@@ -318,17 +319,16 @@ export default async function ProductPage({ params, searchParams }: Args) {
 
       {/* Render the 2-column rich text description */}
       <ProductInfo description={product.description} />
-      <section id="reviews">
-        <ProductReviews productId={product.id} />
-      </section>
-
-      {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : null}
-
       {relatedProducts.length ? (
         <div className="container">
           <RelatedProducts products={relatedProducts as Product[]} />
         </div>
       ) : null}
+      <section id="reviews">
+        <ProductReviews productId={product.id} />
+      </section>
+
+      {product.layout?.length ? <RenderBlocks blocks={product.layout} /> : null}
     </React.Fragment>
   )
 }
@@ -362,7 +362,7 @@ async function RelatedProducts({ products }: { products: Product[] }) {
     <div className="py-12 border-t border-border mt-8">
       <h2 className="mb-6 text-2xl font-bold tracking-tight text-foreground">Related Products</h2>
 
-      <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4">
         {fullRelatedProducts.map((product) => {
           let displayPrice = product.priceInINR
           const variants = product.variants?.docs || []

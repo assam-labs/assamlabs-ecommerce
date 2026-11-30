@@ -2,31 +2,31 @@
 import { getEmailColors } from '@/lib/email-colors'
 
 export interface OrderConfirmationItem {
-    name: string
-    variant?: string | null
-    quantity: number
-    unitPrice: string
-    total: string
+  name: string
+  variant?: string | null
+  quantity: number
+  unitPrice: string
+  total: string
 }
 
 export interface OrderConfirmationEmailProps {
-    siteName: string
-    websiteUrl?: string | null
-    logo?: string | null
+  siteName: string
+  websiteUrl?: string | null
+  logo?: string | null
 
-    customerName: string
-    orderId: string
-    orderDate: string
+  customerName: string
+  orderId: string
+  orderDate: string
 
-    items: OrderConfirmationItem[]
+  items: OrderConfirmationItem[]
 
-    subtotal: string
-    shipping: string
-    discount?: string | null
-    total: string
+  subtotal: string
+  shipping: string
+  discount?: string | null
+  total: string
 
-    shippingAddress?: string | null
-    orderUrl?: string | null
+  shippingAddress?: string | null
+  orderUrl?: string | null
 }
 
 // const COLORS = {
@@ -45,72 +45,72 @@ export interface OrderConfirmationEmailProps {
 const COLORS = getEmailColors('light')
 
 const escapeHTML = (value: string): string =>
-    value.replace(/[&<>"']/g, (character) => {
-        const entities: Record<string, string> = {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;',
-        }
+  value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
 
-        return entities[character]
-    })
+    return entities[character]
+  })
 
 /**
  * Only allow absolute HTTPS URLs for externally loaded images and links.
  */
 const safeHTTPSUrl = (value?: string | null): string | null => {
-    if (!value) return null
+  if (!value) return null
 
-    try {
-        const url = new URL(value)
+  try {
+    const url = new URL(value)
 
-        if (url.protocol !== 'https:') return null
+    if (url.protocol !== 'https:') return null
 
-        return escapeHTML(url.toString())
-    } catch {
-        return null
-    }
+    return escapeHTML(url.toString())
+  } catch {
+    return null
+  }
 }
 
 export function orderConfirmationEmail({
-    siteName,
-    websiteUrl = null,
-    logo = null,
-    customerName,
-    orderId,
-    orderDate,
-    items,
-    subtotal,
-    shipping,
-    discount,
-    total,
-    shippingAddress,
-    orderUrl,
+  siteName,
+  websiteUrl = null,
+  logo = null,
+  customerName,
+  orderId,
+  orderDate,
+  items,
+  subtotal,
+  shipping,
+  discount,
+  total,
+  shippingAddress,
+  orderUrl,
 }: OrderConfirmationEmailProps) {
-    const safeSiteName = escapeHTML(siteName)
-    const safeCustomerName = escapeHTML(customerName)
-    const safeOrderId = escapeHTML(orderId)
+  const safeSiteName = escapeHTML(siteName)
+  const safeCustomerName = escapeHTML(customerName)
+  const safeOrderId = escapeHTML(orderId)
 
-    const safeLogo = safeHTTPSUrl(logo)
-    const safeWebsiteUrl = safeHTTPSUrl(websiteUrl)
-    const safeOrderUrl = safeHTTPSUrl(orderUrl)
+  const safeLogo = safeHTTPSUrl(logo)
+  const safeWebsiteUrl = safeHTTPSUrl(websiteUrl)
+  const safeOrderUrl = safeHTTPSUrl(orderUrl)
 
-    const brand = safeLogo
-        ? `<img
-        src="${safeLogo}"
-        alt="${safeSiteName}"
-        width="150"
-        style="display:block;max-width:150px;max-height:48px;width:auto;height:auto;border:0;"
-      />`
-        : `<span style="font-size:22px;font-weight:700;letter-spacing:-0.5px;color:${COLORS.foreground};">
-        ${safeSiteName}
-      </span>`
+  const brand = safeLogo
+    ? `<img
+      src="${safeLogo}"
+      alt="${safeSiteName}"
+      width="200"
+      style="display:block;width:200px;max-width:100%;height:auto;max-height:48px;border:0;outline:none;text-decoration:none;"
+    />`
+    : `<span style="font-size:22px;font-weight:700;letter-spacing:-0.5px;color:${COLORS.foreground};">
+      ${safeSiteName}
+    </span>`
 
-    const itemRows = items
-        .map(
-            (item) => `
+  const itemRows = items
+    .map(
+      (item) => `
         <tr>
           <td style="padding:16px 12px 16px 0;border-bottom:1px solid ${COLORS.border};">
             <div style="font-size:14px;font-weight:600;color:${COLORS.foreground};">
@@ -118,11 +118,11 @@ export function orderConfirmationEmail({
             </div>
 
             ${item.variant
-                    ? `<div style="margin-top:4px;font-size:12px;color:${COLORS.muted};">
+          ? `<div style="margin-top:4px;font-size:12px;color:${COLORS.muted};">
                     ${escapeHTML(item.variant)}
                   </div>`
-                    : ''
-                }
+          : ''
+        }
 
             <div style="margin-top:4px;font-size:12px;color:${COLORS.muted};">
               Qty: ${item.quantity}
@@ -138,11 +138,11 @@ export function orderConfirmationEmail({
           </td>
         </tr>
       `,
-        )
-        .join('')
+    )
+    .join('')
 
-    const discountRow = discount
-        ? `
+  const discountRow = discount
+    ? `
       <tr>
         <td style="padding:8px 0;font-size:13px;color:${COLORS.muted};">
           Discount
@@ -153,10 +153,10 @@ export function orderConfirmationEmail({
         </td>
       </tr>
     `
-        : ''
+    : ''
 
-    const addressSection = shippingAddress
-        ? `
+  const addressSection = shippingAddress
+    ? `
       <tr>
         <td style="padding:24px 32px 0;">
           <div style="font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:${COLORS.muted};">
@@ -169,10 +169,10 @@ export function orderConfirmationEmail({
         </td>
       </tr>
     `
-        : ''
+    : ''
 
-    const orderButton = safeOrderUrl
-        ? `
+  const orderButton = safeOrderUrl
+    ? `
       <tr>
         <td align="center" style="padding:28px 32px 0;">
           <a
@@ -184,10 +184,10 @@ export function orderConfirmationEmail({
         </td>
       </tr>
     `
-        : ''
+    : ''
 
-    const websiteLink = safeWebsiteUrl
-        ? `
+  const websiteLink = safeWebsiteUrl
+    ? `
       <p style="margin:12px 0 0;font-size:13px;text-align:center;">
         <a
           href="${safeWebsiteUrl}"
@@ -197,9 +197,9 @@ export function orderConfirmationEmail({
         </a>
       </p>
     `
-        : ''
+    : ''
 
-    const html = `
+  const html = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -373,8 +373,8 @@ export function orderConfirmationEmail({
 </html>
   `
 
-    return {
-        subject: `Order confirmed - #${orderId}`,
-        html,
-    }
+  return {
+    subject: `Order confirmed - #${orderId}`,
+    html,
+  }
 }
