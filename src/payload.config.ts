@@ -29,6 +29,7 @@ import { Receipts } from './collections/Receipts'
 import { ShipmentTracking } from './collections/ShipmentTracking'
 import { ShippingQuotes } from './collections/ShippingQuotes'
 import { SiteFooter } from './globals/SiteFooter'
+import { SiteHeader } from './globals/SiteHeader'
 import { SiteSettings } from './globals/SiteSettings'
 import { plugins } from './plugins'
 
@@ -102,7 +103,7 @@ export default buildConfig({
     apiKey: process.env.RESEND_API_KEY || '',
   }),
   endpoints: [],
-  globals: [Header, Footer, SiteSettings, SiteFooter],
+  globals: [Header, Footer, SiteSettings, SiteFooter, SiteHeader],
   plugins,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

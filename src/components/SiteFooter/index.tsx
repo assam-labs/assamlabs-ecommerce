@@ -20,7 +20,7 @@ export async function SiteFooterComponent() {
     }),
   ])
 
-  const copyrightName = SITE_NAME || ''
+  const copyrightName = settings.siteName || SITE_NAME || ''
   const navGroups = footer.navGroups || []
 
   const copyrightText = footer.brand?.copyrightText || '© ##brand. All rights reserved.'

@@ -238,9 +238,53 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
                   type: 'select',
                   defaultValue: 'shield',
                   options: [
-                    { label: 'Shield (Guarantee/Protection)', value: 'shield' },
-                    { label: 'Truck (Shipping/Delivery)', value: 'truck' },
-                    { label: 'Support (Help/Care)', value: 'support' },
+                    // Protection & Security
+                    { label: 'Shield (Product Guarantee / Buyer Protection)', value: 'shield' },
+                    { label: 'Shield Check (Verified & Trusted Purchase)', value: 'shield-check' },
+                    { label: 'Lock (Secure & Protected)', value: 'lock' },
+                    { label: 'Badge Check (Authenticity / Certified Quality)', value: 'badge-check' },
+
+                    // Shipping & Delivery
+                    { label: 'Truck (Free / Fast Delivery)', value: 'truck' },
+                    { label: 'Package (Carefully Packed Orders)', value: 'package' },
+                    { label: 'Package Check (Safe & Confirmed Delivery)', value: 'package-check' },
+                    { label: 'Plane (Express / International Shipping)', value: 'plane' },
+                    { label: 'Clock (On-Time / Quick Dispatch)', value: 'clock' },
+
+                    // Customer Support
+                    { label: 'Support (Customer Assistance)', value: 'support' },
+                    { label: 'Headphones (Dedicated Customer Support)', value: 'headphones' },
+                    { label: 'Headset (Expert Assistance)', value: 'headset' },
+                    { label: 'Message Circle (Chat / WhatsApp Support)', value: 'message-circle' },
+                    { label: 'Phone (Call Support / Contact Us)', value: 'phone' },
+
+                    // Payments
+                    { label: 'Credit Card (Secure Online Payments)', value: 'credit-card' },
+                    { label: 'Wallet (Multiple Payment Options)', value: 'wallet' },
+                    { label: 'Banknote (Cash on Delivery / Cash Payments)', value: 'banknote' },
+                    { label: 'Indian Rupee (Best Price / INR Pricing)', value: 'indian-rupee' },
+
+                    // Quality & Trust
+                    { label: 'Award (Award-Winning Products)', value: 'award' },
+                    { label: 'Medal (Premium Product Quality)', value: 'medal' },
+                    { label: 'Gem (Premium / Carefully Selected Products)', value: 'gem' },
+                    { label: 'Star (Customer Satisfaction / Top Rated)', value: 'star' },
+                    { label: 'Check Circle (Quality Checked / Verified)', value: 'check-circle' },
+
+                    // Returns & Refunds
+                    { label: 'Refresh (Easy Returns / Exchanges)', value: 'refresh-cw' },
+                    { label: 'Rotate (Hassle-Free Replacement)', value: 'rotate-ccw' },
+                    { label: 'Repeat (Repeat Orders / Easy Reordering)', value: 'repeat' },
+
+                    // Shopping & Offers
+                    { label: 'Shopping Bag (Shop with Confidence)', value: 'shopping-bag' },
+                    { label: 'Shopping Cart (Easy & Convenient Shopping)', value: 'shopping-cart' },
+                    { label: 'Gift (Free Gift / Special Offers)', value: 'gift' },
+
+                    // Sustainability
+                    { label: 'Leaf (Eco-Friendly Products)', value: 'leaf' },
+                    { label: 'Recycle (Recyclable / Sustainable Packaging)', value: 'recycle' },
+                    { label: 'Sprout (Naturally Grown / Organic Products)', value: 'sprout' },
                   ],
                 },
               ],

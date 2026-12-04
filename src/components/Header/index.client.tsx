@@ -2,7 +2,6 @@
 
 import { Cart } from '@/components/Cart'
 import { OpenCartButton } from '@/components/Cart/OpenCart'
-import { CMSLink } from '@/components/Link'
 import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton'
 import { cn } from '@/utilities/cn'
 import Image from 'next/image'
@@ -10,16 +9,11 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Suspense } from 'react'
 
-import type { Header, Media } from 'src/payload-types'
+import type { Media, NavigationLink, SiteHeader } from 'src/payload-types'
 import { MobileMenu } from './MobileMenu'
 
-const PRIMARY_NAV_LIMIT = 5
-
 type Props = {
-  header: Header & {
-    showSiteName?: boolean | null
-    showTagline?: boolean | null
-  }
+  header: SiteHeader
   siteSettings: {
     siteName?: string | null
     tagline?: string | null
@@ -28,16 +22,27 @@ type Props = {
 }
 
 export function HeaderClient({ header, siteSettings }: Props) {
-  const menu = header.navItems || []
+  const menu = (header.navItems || []).filter(
+    (item): item is NavigationLink => typeof item === 'object' && item !== null,
+  )
+
   const pathname = usePathname()
 
   const logo = siteSettings.logo && typeof siteSettings.logo === 'object' ? siteSettings.logo : null
 
   const siteName = siteSettings.siteName
   const tagline = siteSettings.tagline
-
+  const PRIMARY_NAV_LIMIT = header.primaryNavLimit ?? 5
   const primaryLinks = menu.slice(0, PRIMARY_NAV_LIMIT)
   const secondaryLinks = menu.slice(PRIMARY_NAV_LIMIT)
+
+  const isActive = (href: string) =>
+    href !== '/' && !/^(https?:\/\/|mailto:|tel:)/i.test(href)
+      ? pathname === href || pathname.startsWith(`${href}/`)
+      : false
+
+  const linkClassName =
+    'text-base tracking-wide text-primary transition-colors hover:text-foreground hover:underline hover:underline-offset-4'
 
   return (
     <div className="sticky top-0 z-50 w-full bg-background">
@@ -89,23 +94,35 @@ export function HeaderClient({ header, siteSettings }: Props) {
           {/* Primary Desktop Navigation */}
           {primaryLinks.length > 0 && (
             <ul className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex">
-              {primaryLinks.map((item) => (
-                <li key={item.id}>
-                  <CMSLink
-                    {...item.link}
-                    appearance="inline"
-                    className={cn(
-                      'text-base tracking-wide text-primary transition-colors hover:text-foreground hover:underline hover:underline-offset-4',
-                      {
-                        'text-foreground':
-                          item.link.url && item.link.url !== '/'
-                            ? pathname.includes(item.link.url)
-                            : false,
-                      },
+              {primaryLinks.map((item) => {
+                const external = /^(https?:\/\/|mailto:|tel:)/i.test(item.href)
+
+                return (
+                  <li key={item.id}>
+                    {external ? (
+                      <a
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={linkClassName}
+                      >
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={cn(linkClassName, {
+                          'text-foreground': isActive(item.href),
+                        })}
+                      >
+                        {item.label}
+                      </Link>
                     )}
-                  />
-                </li>
-              ))}
+                  </li>
+                )
+              })}
             </ul>
           )}
 
@@ -131,21 +148,36 @@ export function HeaderClient({ header, siteSettings }: Props) {
           <div className="container flex items-center justify-center py-2">
             <ul className="flex flex-wrap items-center justify-center gap-2">
               {secondaryLinks.map((item) => {
-                const isActive =
-                  item.link.url && item.link.url !== '/' ? pathname.includes(item.link.url) : false
+                const external = /^(https?:\/\/|mailto:|tel:)/i.test(item.href)
+
+                const className = cn(
+                  'inline-flex items-center rounded-md border border-primary/40 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary',
+                  {
+                    'border-primary bg-primary/10 text-primary': !external && isActive(item.href),
+                  },
+                )
 
                 return (
                   <li key={item.id}>
-                    <CMSLink
-                      {...item.link}
-                      appearance="inline"
-                      className={cn(
-                        'inline-flex items-center rounded-md border border-primary/40 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-primary/5 hover:text-primary',
-                        {
-                          'border-primary bg-primary/10 text-primary': isActive,
-                        },
-                      )}
-                    />
+                    {external ? (
+                      <a
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={className}
+                      >
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={className}
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 )
               })}

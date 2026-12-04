@@ -5,7 +5,7 @@ import path from 'node:path'
 
 const cssPath = path.join(
     process.cwd(),
-    'src/app/(app)/globals3.css',
+    'src/app/(app)/globals.css',
 )
 
 const toRgb = converter('rgb')

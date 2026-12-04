@@ -8,21 +8,99 @@ import type { ReviewSummary } from '@/utilities/getProductReviewSummary'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 import {
   AlertCircle,
+  Award,
+  BadgeCheck,
+  Banknote,
+  CheckCircle,
   CheckCircle2,
+  Clock,
   Copy,
+  CreditCard,
+  Gem,
+  Gift,
   Headphones,
+  Headset,
+  IndianRupee,
+  Leaf,
   Loader2,
+  Lock,
   MapPin,
+  Medal,
+  MessageCircle,
   Minus,
+  Package,
+  PackageCheck,
+  Phone,
+  Plane,
   Plus,
+  Recycle,
+  RefreshCw,
+  Repeat,
+  RotateCcw,
   Shield,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Sprout,
   Star,
   Truck,
+  Wallet,
+  type LucideIcon,
 } from 'lucide-react'
 import Image from 'next/image'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+
+const trustSignalIcons: Record<string, LucideIcon> = {
+  // Protection
+  shield: Shield,
+  'shield-check': ShieldCheck,
+  lock: Lock,
+  'badge-check': BadgeCheck,
+
+  // Shipping
+  truck: Truck,
+  package: Package,
+  'package-check': PackageCheck,
+  plane: Plane,
+  clock: Clock,
+
+  // Support
+  support: Headphones,
+  headphones: Headphones,
+  headset: Headset,
+  'message-circle': MessageCircle,
+  phone: Phone,
+
+  // Payments
+  'credit-card': CreditCard,
+  wallet: Wallet,
+  banknote: Banknote,
+  'indian-rupee': IndianRupee,
+
+  // Quality
+  award: Award,
+  medal: Medal,
+  gem: Gem,
+  star: Star,
+  'check-circle': CheckCircle,
+
+  // Returns
+  'refresh-cw': RefreshCw,
+  'rotate-ccw': RotateCcw,
+  repeat: Repeat,
+
+  // Shopping
+  'shopping-bag': ShoppingBag,
+  'shopping-cart': ShoppingCart,
+  gift: Gift,
+
+  // Sustainability
+  leaf: Leaf,
+  recycle: Recycle,
+  sprout: Sprout,
+}
 
 export function BuyBox({
   product,
@@ -476,14 +554,14 @@ export function BuyBox({
       {product.trustSignals && product.trustSignals.length > 0 && (
         <div className="mt-2 flex flex-col gap-2">
           {product.trustSignals.map((signal, idx) => {
-            const Icon =
-              signal.type === 'shield' ? Shield : signal.type === 'truck' ? Truck : Headphones
+            const Icon = trustSignalIcons[signal.type ?? 'shield'] ?? Shield
+
             return (
               <div
                 key={idx}
                 className="flex items-center gap-3 rounded-md bg-secondary/50 px-4 py-3 text-sm font-medium text-secondary-foreground"
               >
-                <Icon className="h-5 w-5 text-primary" />
+                <Icon className="h-5 w-5 shrink-0 text-primary" />
                 {signal.label}
               </div>
             )

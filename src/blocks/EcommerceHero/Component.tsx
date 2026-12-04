@@ -49,7 +49,11 @@ export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({
       },
     })
 
-    selectedProducts = docs as Product[]
+    const productsById = new Map(docs.map((product) => [String(product.id), product as Product]))
+
+    selectedProducts = productIDs
+      .map((id) => productsById.get(String(id)))
+      .filter((product): product is Product => Boolean(product))
   }
 
   return (

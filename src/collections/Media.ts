@@ -1,4 +1,6 @@
+
 import type { CollectionConfig } from 'payload'
+import slugify from 'slugify'
 
 import {
   FixedToolbarFeature,
@@ -7,7 +9,6 @@ import {
 } from '@payloadcms/richtext-lexical'
 
 import { adminOnly } from '@/access/adminOnly'
-
 
 export const Media: CollectionConfig = {
   admin: {
@@ -19,6 +20,30 @@ export const Media: CollectionConfig = {
     delete: adminOnly,
     read: () => true,
     update: adminOnly,
+  },
+  hooks: {
+    beforeOperation: [
+      ({ operation, req }) => {
+        if (
+          (operation === 'create' || operation === 'update') &&
+          req.file?.name
+        ) {
+          const originalName = req.file.name
+          const extension = originalName.split('.').pop() || ''
+          const filename = originalName.replace(/\.[^/.]+$/, '')
+
+          const slugifiedFilename = slugify(filename, {
+            lower: true,
+            strict: true,
+            trim: true,
+          })
+
+          if (slugifiedFilename) {
+            req.file.name = `${slugifiedFilename}.${extension.toLowerCase()}`
+          }
+        }
+      },
+    ],
   },
   fields: [
     {

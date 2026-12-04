@@ -147,12 +147,14 @@ export interface Config {
     footer: Footer;
     'site-settings': SiteSetting;
     'site-footer': SiteFooter;
+    'site-header': SiteHeader;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'site-footer': SiteFooterSelect<false> | SiteFooterSelect<true>;
+    'site-header': SiteHeaderSelect<false> | SiteHeaderSelect<true>;
   };
   locale: null;
   widgets: {
@@ -352,7 +354,42 @@ export interface Product {
   trustSignals?:
     | {
         label: string;
-        type?: ('shield' | 'truck' | 'support') | null;
+        type?:
+          | (
+              | 'shield'
+              | 'shield-check'
+              | 'lock'
+              | 'badge-check'
+              | 'truck'
+              | 'package'
+              | 'package-check'
+              | 'plane'
+              | 'clock'
+              | 'support'
+              | 'headphones'
+              | 'headset'
+              | 'message-circle'
+              | 'phone'
+              | 'credit-card'
+              | 'wallet'
+              | 'banknote'
+              | 'indian-rupee'
+              | 'award'
+              | 'medal'
+              | 'gem'
+              | 'star'
+              | 'check-circle'
+              | 'refresh-cw'
+              | 'rotate-ccw'
+              | 'repeat'
+              | 'shopping-bag'
+              | 'shopping-cart'
+              | 'gift'
+              | 'leaf'
+              | 'recycle'
+              | 'sprout'
+            )
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -2777,6 +2814,25 @@ export interface SiteFooter {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-header".
+ */
+export interface SiteHeader {
+  id: number;
+  showSiteName?: boolean | null;
+  showTagline?: boolean | null;
+  /**
+   * Set how many navigation links appear in the main header. Any remaining links will automatically appear in the secondary navigation below it. For example, 5 displays the first five links in the main header.
+   */
+  primaryNavLimit?: number | null;
+  /**
+   * Select and arrange links from the Navigation Links collection. Their order determines which links appear in the main header and which move to the secondary navigation.
+   */
+  navItems?: (number | NavigationLink)[] | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
@@ -2867,6 +2923,19 @@ export interface SiteFooterSelect<T extends boolean = true> {
         links?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-header_select".
+ */
+export interface SiteHeaderSelect<T extends boolean = true> {
+  showSiteName?: T;
+  showTagline?: T;
+  primaryNavLimit?: T;
+  navItems?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

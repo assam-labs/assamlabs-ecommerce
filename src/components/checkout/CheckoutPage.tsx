@@ -4,7 +4,6 @@ import { Media } from '@/components/Media'
 import { Message } from '@/components/Message'
 import { Price } from '@/components/Price'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/Auth'
 import Link from 'next/link'
@@ -14,7 +13,6 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { AddressItem } from '@/components/addresses/AddressItem'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 import { CheckoutAddresses } from '@/components/checkout/CheckoutAddresses'
-import { FormItem } from '@/components/forms/FormItem'
 import { LoadingSpinner } from '@/components/LoadingSpinner'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Address } from '@/payload-types'
@@ -29,6 +27,7 @@ import {
   type SelectedShippingOption,
 } from '@/components/checkout/ShippingOptions'
 import { FreeShippingBanner } from '../FreeShippingBanner'
+import { FreeShippingProgress } from './FreeShippingProgress'
 
 interface CheckoutPageProps {
   paymentSettings: {
@@ -481,36 +480,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings, thr
               </p>
             </div>
           </div>
-        ) : (
-          <div className="bg-accent dark:bg-black rounded-lg p-4 ">
-            <div>
-              <p className="mb-4">Enter your email to checkout as a guest.</p>
-
-              <FormItem className="mb-6">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  disabled={!emailEditable}
-                  id="email"
-                  name="email"
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  type="email"
-                />
-              </FormItem>
-
-              <Button
-                disabled={!email || !emailEditable}
-                onClick={(e) => {
-                  e.preventDefault()
-                  setEmailEditable(false)
-                }}
-                variant="default"
-              >
-                Continue as guest
-              </Button>
-            </div>
-          </div>
-        )}
+        ) : null}
 
         <h2 className="font-medium text-3xl">Address</h2>
 
@@ -598,7 +568,13 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ paymentSettings, thr
           <>{/* Your existing shipping address UI remains unchanged */}</>
         )}
 
-        {threshold != 0 && <FreeShippingBanner threshold={threshold} />}
+        {threshold > 0 && (
+          <>
+            <FreeShippingBanner threshold={threshold} />
+
+            <FreeShippingProgress subtotal={cart.subtotal || 0} threshold={threshold} />
+          </>
+        )}
 
         {effectiveShippingAddress && (
           <ShippingOptions

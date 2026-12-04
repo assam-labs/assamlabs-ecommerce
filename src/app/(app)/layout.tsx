@@ -8,7 +8,7 @@ import { SiteFooterComponent } from '@/components/SiteFooter'
 import { Providers } from '@/providers'
 import localFont from 'next/font/local'
 
-import './globals3.css'
+import './globals.css'
 
 const SITE_NAME = process.env.SITE_NAME || 'Assam Labs'
 const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'

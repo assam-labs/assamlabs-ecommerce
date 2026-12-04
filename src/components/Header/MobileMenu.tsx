@@ -1,8 +1,7 @@
 'use client'
 
-import type { Header } from '@/payload-types'
+import type { NavigationLink } from '@/payload-types'
 
-import { CMSLink } from '@/components/Link'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -13,6 +12,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useAuth } from '@/providers/Auth'
+import { cn } from '@/utilities/cn'
 import { MenuIcon } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
@@ -21,7 +21,7 @@ import { useEffect, useState } from 'react'
 import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton'
 
 interface Props {
-  menu: Header['navItems']
+  menu: NavigationLink[]
 }
 
 export function MobileMenu({ menu }: Props) {
@@ -39,13 +39,19 @@ export function MobileMenu({ menu }: Props) {
         setIsOpen(false)
       }
     }
+
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
-  }, [isOpen])
+  }, [])
 
   useEffect(() => {
     setIsOpen(false)
   }, [pathname, searchParams])
+
+  const isActive = (href: string) =>
+    href !== '/' && !/^(https?:\/\/|mailto:|tel:)/i.test(href)
+      ? pathname === href || pathname.startsWith(`${href}/`)
+      : false
 
   return (
     <Sheet onOpenChange={setIsOpen} open={isOpen}>
@@ -56,20 +62,47 @@ export function MobileMenu({ menu }: Props) {
       <SheetContent side="left" className="px-4">
         <SheetHeader className="px-0 pt-4 pb-0">
           <SheetTitle>My Store</SheetTitle>
-
           <SheetDescription />
         </SheetHeader>
 
         <div className="py-4">
-          {menu?.length ? (
+          {menu.length > 0 && (
             <ul className="flex w-full flex-col">
-              {menu.map((item) => (
-                <li className="py-2" key={item.id}>
-                  <CMSLink {...item.link} appearance="link" className="text-lg font-medium" />
-                </li>
-              ))}
+              {menu.map((item) => {
+                const external = /^(https?:\/\/|mailto:|tel:)/i.test(item.href)
+
+                const className = cn('text-lg font-medium', {
+                  'text-primary': !external && isActive(item.href),
+                })
+
+                return (
+                  <li className="py-2" key={item.id}>
+                    {external ? (
+                      <a
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={className}
+                        onClick={closeMobileMenu}
+                      >
+                        {item.label}
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        target={item.newTab ? '_blank' : undefined}
+                        rel={item.newTab ? 'noopener noreferrer' : undefined}
+                        className={className}
+                        onClick={closeMobileMenu}
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
-          ) : null}
+          )}
         </div>
 
         {user ? (
@@ -129,8 +162,6 @@ export function MobileMenu({ menu }: Props) {
         ) : (
           <div>
             <h2 className="mb-4 text-xl">My account</h2>
-
-            {/* Google Login - primary */}
             <GoogleLoginButton />
           </div>
         )}
