@@ -68,6 +68,27 @@ export const SiteSettings: GlobalConfig = {
                             'Orders with a cart subtotal equal to or above this amount qualify for free shipping. Set to 0 to disable free shipping.',
                     },
                 },
+                {
+                    name: 'enableFixedRate',
+                    type: 'checkbox',
+                    label: 'Use Fixed Shipping Rate',
+                    defaultValue: false,
+                    admin: {
+                        description:
+                            'When enabled, use a fixed shipping charge instead of calculating live courier rates through Shiprocket.',
+                    },
+                },
+                {
+                    name: 'fixedRate',
+                    type: 'number',
+                    label: 'Fixed Shipping Rate (₹)',
+                    min: 0,
+                    admin: {
+                        condition: (_, siblingData) => siblingData?.enableFixedRate === true,
+                        description:
+                            'The shipping amount charged for each eligible order. Set to 0 for free shipping.',
+                    },
+                },
             ],
         },
         {

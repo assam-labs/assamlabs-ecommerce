@@ -1186,6 +1186,10 @@ export interface FourLatestItemsBlock {
  * via the `definition` "EcommerceHeroBlock".
  */
 export interface EcommerceHeroBlock {
+  /**
+   * Small uppercase text displayed above the main heading.
+   */
+  eyebrow?: string | null;
   heading: string;
   subheading?: string | null;
   /**
@@ -2054,6 +2058,7 @@ export interface FourLatestItemsBlockSelect<T extends boolean = true> {
  * via the `definition` "EcommerceHeroBlock_select".
  */
 export interface EcommerceHeroBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
   heading?: T;
   subheading?: T;
   products?: T;
@@ -2764,6 +2769,14 @@ export interface SiteSetting {
      * Orders with a cart subtotal equal to or above this amount qualify for free shipping. Set to 0 to disable free shipping.
      */
     freeShippingThreshold?: number | null;
+    /**
+     * When enabled, use a fixed shipping charge instead of calculating live courier rates through Shiprocket.
+     */
+    enableFixedRate?: boolean | null;
+    /**
+     * The shipping amount charged for each eligible order. Set to 0 for free shipping.
+     */
+    fixedRate?: number | null;
   };
   payment: {
     /**
@@ -2892,6 +2905,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         freeShippingThreshold?: T;
+        enableFixedRate?: T;
+        fixedRate?: T;
       };
   payment?:
     | T

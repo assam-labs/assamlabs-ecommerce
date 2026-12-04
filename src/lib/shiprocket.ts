@@ -1,7 +1,15 @@
+
 const SHIPROCKET_API = 'https://apiv2.shiprocket.in/v1/external'
 
 let cachedToken: string | null = null
 let tokenExpiresAt = 0
+
+export function hasShiprocketCredentials(): boolean {
+    return Boolean(
+        process.env.SHIPROCKET_EMAIL &&
+        process.env.SHIPROCKET_PASSWORD,
+    )
+}
 
 export async function getShiprocketToken(): Promise<string> {
     if (cachedToken && Date.now() < tokenExpiresAt) {
@@ -44,6 +52,7 @@ export async function getShiprocketToken(): Promise<string> {
     }
 
     cachedToken = data.token
+
     // Shiprocket tokens are typically valid for 10 days.
     // Cache for 9 days to reduce the chance of using an expired token.
     tokenExpiresAt = Date.now() + 9 * 24 * 60 * 60 * 1000

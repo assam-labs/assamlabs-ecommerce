@@ -16,6 +16,7 @@ export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({
   subheading,
   products,
   categories,
+  eyebrow,
 }) => {
   const selectedCategories = (categories ?? []).filter(
     (category): category is Category => typeof category === 'object',
@@ -62,7 +63,7 @@ export const EcommerceHero: React.FC<EcommerceHeroBlockProps> = async ({
         <div className="mx-auto max-w-5xl text-center">
           <div className="mb-5 flex items-center justify-center gap-3 text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
             <span className="h-px w-8 bg-border" />
-            <span>Discover something new</span>
+            <span>{eyebrow}</span>
             <span className="h-px w-8 bg-border" />
           </div>
 

@@ -5,6 +5,15 @@ export const EcommerceHero: Block = {
 
     fields: [
         {
+            name: 'eyebrow',
+            type: 'text',
+            label: 'Eyebrow Text',
+            defaultValue: 'Discover something new',
+            admin: {
+                description: 'Small uppercase text displayed above the main heading.',
+            },
+        },
+        {
             name: 'heading',
             type: 'text',
             required: true,

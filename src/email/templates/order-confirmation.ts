@@ -101,8 +101,8 @@ export function orderConfirmationEmail({
     ? `<img
       src="${safeLogo}"
       alt="${safeSiteName}"
-      width="200"
-      style="display:block;width:200px;max-width:100%;height:auto;max-height:48px;border:0;outline:none;text-decoration:none;"
+      height="48"
+      style="display:block;height:48px;width:auto;max-width:100%;border:0;outline:none;text-decoration:none;"
     />`
     : `<span style="font-size:22px;font-weight:700;letter-spacing:-0.5px;color:${COLORS.foreground};">
       ${safeSiteName}
@@ -141,19 +141,7 @@ export function orderConfirmationEmail({
     )
     .join('')
 
-  const discountRow = discount
-    ? `
-      <tr>
-        <td style="padding:8px 0;font-size:13px;color:${COLORS.muted};">
-          Discount
-        </td>
 
-        <td align="right" style="padding:8px 0;font-size:13px;color:${COLORS.primary};">
-          -${escapeHTML(discount)}
-        </td>
-      </tr>
-    `
-    : ''
 
   const addressSection = shippingAddress
     ? `
@@ -316,7 +304,6 @@ export function orderConfirmationEmail({
                   </td>
                 </tr>
 
-                ${discountRow}
 
                 <tr>
                   <td colspan="2" style="padding-top:12px;border-top:1px solid ${COLORS.border};"></td>

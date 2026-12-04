@@ -8,8 +8,8 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 
 const SHIPROCKET_API = 'https://apiv2.shiprocket.in/v1/external'
-
 const QUOTE_VALIDITY_MINUTES = 15
+const UNAVAILABLE_DELIVERY_DAYS = 'N/A'
 
 type ShippingItem = {
     productId: string | number
@@ -27,6 +27,38 @@ type ShippingDimensions = {
     length: unknown
     width: unknown
     height: unknown
+}
+
+type ShippingOption = {
+    hash: string
+    courierId: number
+    courierName: string
+    rate: number
+    estimatedDeliveryDays: string
+    estimatedDeliveryDate: string
+    rating: number | null
+}
+
+type ShiprocketCourier = {
+    courier_company_id?: number
+    courier_name?: string
+    rate?: number
+    freight_charge?: number
+    estimated_delivery_days?: string | number
+    etd?: string
+    rating?: number
+}
+
+type ShiprocketResponse = {
+    data?: {
+        available_courier_companies?: ShiprocketCourier[]
+    }
+}
+
+type PackageDimensions = {
+    length: number
+    width: number
+    height: number
 }
 
 function getRelationID(value: unknown): string | number | null {
@@ -60,11 +92,106 @@ function isPositiveNumber(value: unknown): value is number {
     )
 }
 
+function getDeliveryDays(value: string | number | undefined): string {
+    if (value === undefined || value === null || String(value).trim() === '') {
+        return UNAVAILABLE_DELIVERY_DAYS
+    }
+
+    return String(value)
+}
+
+function getEmptyDeliveryEstimate() {
+    return {
+        estimatedDeliveryDays: UNAVAILABLE_DELIVERY_DAYS,
+        estimatedDeliveryDate: '',
+    }
+}
+
+/**
+ * Retrieves an optional delivery estimate from Shiprocket.
+ * Failure to retrieve an estimate must never block internal shipping.
+ */
+async function getDeliveryEstimate({
+    pickupPincode,
+    destinationPincode,
+    totalWeightKg,
+    box,
+}: {
+    pickupPincode: string
+    destinationPincode: string
+    totalWeightKg: number
+    box: PackageDimensions
+}): Promise<{
+    estimatedDeliveryDays: string
+    estimatedDeliveryDate: string
+}> {
+    try {
+        const token = await getShiprocketToken()
+
+        const params = new URLSearchParams({
+            pickup_postcode: pickupPincode,
+            delivery_postcode: destinationPincode,
+            weight: totalWeightKg.toFixed(3),
+            length: String(box.length),
+            breadth: String(box.width),
+            height: String(box.height),
+            cod: '0',
+        })
+
+        const response = await fetch(
+            `${SHIPROCKET_API}/courier/serviceability/?${params.toString()}`,
+            {
+                method: 'GET',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: 'application/json',
+                },
+                cache: 'no-store',
+            },
+        )
+
+        if (!response.ok) {
+            const errorData: unknown = await response.json().catch(() => null)
+
+            console.warn(
+                'Shiprocket delivery estimate request failed:',
+                response.status,
+                errorData,
+            )
+
+            return getEmptyDeliveryEstimate()
+        }
+
+        const data = (await response.json()) as ShiprocketResponse
+
+        const firstCourier =
+            data.data?.available_courier_companies?.[0]
+
+        if (!firstCourier) {
+            return getEmptyDeliveryEstimate()
+        }
+
+        return {
+            estimatedDeliveryDays: getDeliveryDays(
+                firstCourier.estimated_delivery_days,
+            ),
+            estimatedDeliveryDate: firstCourier.etd ?? '',
+        }
+    } catch (error) {
+        console.warn(
+            'Shiprocket delivery estimate unavailable:',
+            error instanceof Error ? error.message : error,
+        )
+
+        return getEmptyDeliveryEstimate()
+    }
+}
+
 export async function POST(request: Request) {
     try {
         const payload = await getPayload({ config })
 
-        // Authenticate the current customer.
+        // Authenticate customer.
         const { user } = await payload.auth({
             headers: await headers(),
         })
@@ -76,6 +203,7 @@ export async function POST(request: Request) {
             )
         }
 
+        // Validate request body.
         let body: RatesRequest
 
         try {
@@ -111,7 +239,8 @@ export async function POST(request: Request) {
                 !item ||
                 (typeof item.productId !== 'string' &&
                     typeof item.productId !== 'number') ||
-                (typeof item.productId === 'string' && !item.productId.trim()) ||
+                (typeof item.productId === 'string' &&
+                    !item.productId.trim()) ||
                 (item.variantId != null &&
                     typeof item.variantId !== 'string' &&
                     typeof item.variantId !== 'number') ||
@@ -132,11 +261,12 @@ export async function POST(request: Request) {
             depth: 1,
         })
 
-        // Free shipping threshold is configured in rupees.
         const shippingSettings = (
             settings as typeof settings & {
                 shipping?: {
                     freeShippingThreshold?: number | null
+                    enableFixedRate?: boolean | null
+                    fixedRate?: number | null
                 }
             }
         ).shipping
@@ -145,7 +275,24 @@ export async function POST(request: Request) {
             shippingSettings?.freeShippingThreshold ?? 0,
         )
 
-        // Get the single default pickup address from Site Settings.
+        const enableFixedRate = shippingSettings?.enableFixedRate === true
+        const configuredFixedRate = shippingSettings?.fixedRate
+
+        if (
+            enableFixedRate &&
+            (typeof configuredFixedRate !== 'number' ||
+                !Number.isFinite(configuredFixedRate) ||
+                configuredFixedRate < 0)
+        ) {
+            return NextResponse.json(
+                { error: 'Configure a valid fixed shipping rate in Site Settings.' },
+                { status: 500 },
+            )
+        }
+
+        const fixedRate = configuredFixedRate ?? 0
+
+        // Get default pickup address.
         const pickupAddressID = getRelationID(settings.defaultPickupAddress)
 
         if (pickupAddressID === null) {
@@ -175,6 +322,7 @@ export async function POST(request: Request) {
             )
         }
 
+        // Calculate cart subtotal and package dimensions.
         let totalWeightGrams = 0
         let subtotalInPaise = 0
 
@@ -199,9 +347,9 @@ export async function POST(request: Request) {
                 height: product.height,
             }
 
-            // Use the product price initially.
             let unitPriceInPaise = product.priceInINR
 
+            // Variant dimensions and price take priority.
             if (product.enableVariants === true) {
                 if (item.variantId == null) {
                     return NextResponse.json(
@@ -232,11 +380,10 @@ export async function POST(request: Request) {
                     height: variant.height,
                 }
 
-                // Use the selected variant's price.
                 unitPriceInPaise = variant.priceInINR
             }
 
-            // Validate the price retrieved from Payload.
+            // Validate product or variant price.
             if (
                 typeof unitPriceInPaise !== 'number' ||
                 !Number.isSafeInteger(unitPriceInPaise) ||
@@ -257,6 +404,7 @@ export async function POST(request: Request) {
                 )
             }
 
+            // Validate shipping dimensions.
             if (
                 !isPositiveNumber(shipping.weight) ||
                 !isPositiveNumber(shipping.length) ||
@@ -283,7 +431,8 @@ export async function POST(request: Request) {
 
         // Check free shipping eligibility.
         const freeShippingThresholdInPaise =
-            Number.isFinite(freeShippingThreshold) && freeShippingThreshold > 0
+            Number.isFinite(freeShippingThreshold) &&
+                freeShippingThreshold > 0
                 ? Math.round(freeShippingThreshold * 100)
                 : 0
 
@@ -291,7 +440,7 @@ export async function POST(request: Request) {
             freeShippingThresholdInPaise > 0 &&
             subtotalInPaise >= freeShippingThresholdInPaise
 
-        // Estimate one outer box for the entire cart.
+        // Calculate one outer package for the cart.
         const box = packIntoBox(packingItems, {
             clearanceCm: 1,
             dimensionIncrementCm: 1,
@@ -305,103 +454,135 @@ export async function POST(request: Request) {
         }
 
         const totalWeightKg = totalWeightGrams / 1000
-        const token = await getShiprocketToken()
 
-        const params = new URLSearchParams({
-            pickup_postcode: pickupPincode,
-            delivery_postcode: destinationPincode,
-            weight: totalWeightKg.toFixed(3),
-            length: String(box.length),
-            breadth: String(box.width),
-            height: String(box.height),
-            cod: '0',
-        })
+        // Determine which shipping method applies.
+        const usesInternalShipping =
+            qualifiesForFreeShipping || enableFixedRate
 
-        const response = await fetch(
-            `${SHIPROCKET_API}/courier/serviceability/?${params.toString()}`,
-            {
-                method: 'GET',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: 'application/json',
+        let options: ShippingOption[]
+
+        if (usesInternalShipping) {
+            // Retrieve ETA if Shiprocket is configured and available.
+            // Its courier rate is never used for internal shipping.
+            const estimate = await getDeliveryEstimate({
+                pickupPincode,
+                destinationPincode,
+                totalWeightKg,
+                box: {
+                    length: box.length,
+                    width: box.width,
+                    height: box.height,
                 },
-                cache: 'no-store',
-            },
-        )
+            })
 
-        const data: unknown = await response.json().catch(() => null)
+            // Free shipping takes priority over fixed shipping.
+            options = [
+                {
+                    hash: randomBytes(32).toString('hex'),
+                    courierId: 100,
+                    courierName: qualifiesForFreeShipping
+                        ? `Free Shipping (Above ₹${freeShippingThreshold.toLocaleString('en-IN')})`
+                        : 'Standard Shipping',
+                    rate: qualifiesForFreeShipping ? 0 : fixedRate,
+                    estimatedDeliveryDays: estimate.estimatedDeliveryDays,
+                    estimatedDeliveryDate: estimate.estimatedDeliveryDate,
+                    rating: null,
+                },
+            ]
+        } else {
+            // Normal live courier rates require Shiprocket.
+            const token = await getShiprocketToken()
 
-        if (!response.ok) {
-            console.error('Shiprocket rate request failed:', response.status, data)
+            const params = new URLSearchParams({
+                pickup_postcode: pickupPincode,
+                delivery_postcode: destinationPincode,
+                weight: totalWeightKg.toFixed(3),
+                length: String(box.length),
+                breadth: String(box.width),
+                height: String(box.height),
+                cod: '0',
+            })
 
+            const response = await fetch(
+                `${SHIPROCKET_API}/courier/serviceability/?${params.toString()}`,
+                {
+                    method: 'GET',
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: 'application/json',
+                    },
+                    cache: 'no-store',
+                },
+            )
+
+            const data: unknown = await response.json().catch(() => null)
+
+            if (!response.ok) {
+                console.error(
+                    'Shiprocket rate request failed:',
+                    response.status,
+                    data,
+                )
+
+                return NextResponse.json(
+                    { error: 'Unable to retrieve shipping rates from Shiprocket.' },
+                    { status: 502 },
+                )
+            }
+
+            const ratesData = data as ShiprocketResponse
+
+            const availableCouriers =
+                ratesData.data?.available_courier_companies ?? []
+
+            options = availableCouriers
+                .map((courier): ShippingOption | null => {
+                    const rate = Number(
+                        courier.rate ?? courier.freight_charge,
+                    )
+
+                    const courierId = Number(courier.courier_company_id)
+
+                    if (
+                        !Number.isSafeInteger(courierId) ||
+                        courierId <= 0 ||
+                        !courier.courier_name ||
+                        !Number.isFinite(rate) ||
+                        rate < 0
+                    ) {
+                        return null
+                    }
+
+                    return {
+                        hash: randomBytes(32).toString('hex'),
+                        courierId,
+                        courierName: courier.courier_name,
+                        rate,
+                        estimatedDeliveryDays: getDeliveryDays(
+                            courier.estimated_delivery_days,
+                        ),
+                        estimatedDeliveryDate: courier.etd ?? '',
+                        rating:
+                            typeof courier.rating === 'number' &&
+                                Number.isFinite(courier.rating)
+                                ? courier.rating
+                                : null,
+                    }
+                })
+                .filter(
+                    (option): option is ShippingOption => option !== null,
+                )
+                .sort((a, b) => a.rate - b.rate)
+        }
+
+        if (options.length === 0) {
             return NextResponse.json(
-                { error: 'Unable to retrieve shipping rates from Shiprocket.' },
-                { status: 502 },
+                { error: 'No shipping options are available for this address.' },
+                { status: 404 },
             )
         }
 
-        // Extract available courier options.
-        const ratesData = data as {
-            data?: {
-                available_courier_companies?: Array<{
-                    courier_company_id?: number
-                    courier_name?: string
-                    rate?: number
-                    freight_charge?: number
-                    estimated_delivery_days?: string | number
-                    etd?: string
-                    rating?: number
-                }>
-            }
-        }
-
-        const availableCouriers =
-            ratesData.data?.available_courier_companies ?? []
-
-        const options = availableCouriers
-            .map((courier) => {
-                const rate = Number(courier.rate ?? courier.freight_charge)
-                const courierId = Number(courier.courier_company_id)
-
-                if (
-                    !Number.isFinite(courierId) ||
-                    !courier.courier_name ||
-                    !Number.isFinite(rate) ||
-                    rate < 0
-                ) {
-                    return null
-                }
-
-                return {
-                    hash: randomBytes(32).toString('hex'),
-                    courierId,
-                    courierName: courier.courier_name,
-                    rate,
-                    estimatedDeliveryDays: String(
-                        courier.estimated_delivery_days ?? 'Not available',
-                    ),
-                    estimatedDeliveryDate: courier.etd ?? '',
-                    rating:
-                        typeof courier.rating === 'number' &&
-                            Number.isFinite(courier.rating)
-                            ? courier.rating
-                            : null,
-                }
-            })
-            .filter((option) => option !== null)
-            .sort((a, b) => a.rate - b.rate)
-
-        // If eligible, make only the cheapest courier free.
-        // Other courier rates remain unchanged.
-        if (qualifiesForFreeShipping && options.length > 0) {
-            options[0] = {
-                ...options[0],
-                rate: 0,
-                courierName: `Free Shipping (Above ₹${freeShippingThreshold.toLocaleString('en-IN')})`,
-            }
-        }
-
-        // Find this customer's existing shipping quote.
+        // Find the customer's existing shipping quote.
         const existingQuotes = await payload.find({
             collection: 'shipping-quotes',
             where: {
@@ -414,42 +595,32 @@ export async function POST(request: Request) {
             overrideAccess: true,
         })
 
-        // Replace the old quote, or create a new one.
+        // Create or replace the customer's quote.
         const quoteData = {
             destinationPincode,
-            provider: 'shiprocket',
+            provider: usesInternalShipping ? 'fixed' : 'shiprocket',
             options,
             expiresAt: new Date(
                 Date.now() + QUOTE_VALIDITY_MINUTES * 60 * 1000,
             ).toISOString(),
         }
 
-        let quote
-
-        if (existingQuotes.docs.length > 0) {
-            quote = await payload.update({
-                collection: 'shipping-quotes',
-                id: existingQuotes.docs[0].id,
-                data: quoteData,
-                overrideAccess: true,
-            })
-        } else {
-            quote = await payload.create({
-                collection: 'shipping-quotes',
-                data: {
-                    customer: user.id,
-                    ...quoteData,
-                },
-                overrideAccess: true,
-            })
-        }
-
-        if (options.length === 0) {
-            return NextResponse.json(
-                { error: 'No shipping options are available for this address.' },
-                { status: 404 },
-            )
-        }
+        const quote =
+            existingQuotes.docs.length > 0
+                ? await payload.update({
+                    collection: 'shipping-quotes',
+                    id: existingQuotes.docs[0].id,
+                    data: quoteData,
+                    overrideAccess: true,
+                })
+                : await payload.create({
+                    collection: 'shipping-quotes',
+                    data: {
+                        customer: user.id,
+                        ...quoteData,
+                    },
+                    overrideAccess: true,
+                })
 
         return NextResponse.json({
             pickupPincode,
