@@ -150,6 +150,16 @@ export const ProductsCollection: CollectionOverride = ({ defaultCollection }) =>
         {
           fields: [
             ...defaultCollection.fields,
+            {
+              name: 'liveInventory',
+              type: 'ui',
+              label: 'Current Available Stock',
+              admin: {
+                components: {
+                  Field: '@/components/admin/LiveInventoryField#LiveInventoryField',
+                },
+              },
+            },
 
             {
               name: 'weight',

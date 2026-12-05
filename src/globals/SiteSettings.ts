@@ -32,6 +32,16 @@ export const SiteSettings: GlobalConfig = {
             },
         },
         {
+            name: 'favicon',
+            type: 'upload',
+            relationTo: 'media',
+            label: 'Favicon',
+            admin: {
+                description:
+                    'Recommended size: 48 × 48 px or larger (square). Use PNG, ICO, or SVG format. PNG is recommended for best browser compatibility.',
+            },
+        },
+        {
             name: 'logo',
             type: 'upload',
             relationTo: 'media',

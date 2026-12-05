@@ -2757,6 +2757,10 @@ export interface SiteSetting {
    */
   tagline?: string | null;
   /**
+   * Recommended size: 48 × 48 px or larger (square). Use PNG, ICO, or SVG format. PNG is recommended for best browser compatibility.
+   */
+  favicon?: (number | null) | Media;
+  /**
    * Recommended resolution: 512 × 512 px. Use a square image with a transparent background (PNG or SVG).
    */
   logo?: (number | null) | Media;
@@ -2899,6 +2903,7 @@ export interface FooterSelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   tagline?: T;
+  favicon?: T;
   logo?: T;
   defaultPickupAddress?: T;
   shipping?:

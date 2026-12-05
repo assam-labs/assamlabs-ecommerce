@@ -1,4 +1,8 @@
+import configPromise from '@payload-config'
 import type { Metadata } from 'next'
+import localFont from 'next/font/local'
+import { connection } from 'next/server'
+import { getPayload } from 'payload'
 import { Suspense, type ReactNode } from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -6,7 +10,6 @@ import { Header } from '@/components/Header'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { SiteFooterComponent } from '@/components/SiteFooter'
 import { Providers } from '@/providers'
-import localFont from 'next/font/local'
 
 import './globals.css'
 
@@ -15,40 +18,63 @@ const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
 const SITE_DESCRIPTION = 'Shop quality products online at Assam Labs.'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+function getMediaURL(media: unknown): string | undefined {
+  if (typeof media !== 'object' || media === null || !('url' in media)) {
+    return undefined
+  }
 
-  title: {
-    default: SITE_NAME,
-    template: `%s | ${SITE_NAME}`,
-  },
+  return typeof media.url === 'string' ? media.url : undefined
+}
 
-  description: SITE_DESCRIPTION,
+export async function generateMetadata(): Promise<Metadata> {
+  await connection()
 
-  robots: {
-    index: true,
-    follow: true,
-  },
+  const payload = await getPayload({ config: configPromise })
 
-  openGraph: {
-    type: 'website',
-    siteName: SITE_NAME,
-    title: SITE_NAME,
+  const settings = await payload.findGlobal({
+    slug: 'site-settings',
+    depth: 1,
+  })
+
+  const faviconURL = getMediaURL(settings.favicon)
+
+  return {
+    metadataBase: new URL(SITE_URL),
+
+    title: {
+      default: SITE_NAME,
+      template: `%s | ${SITE_NAME}`,
+    },
+
     description: SITE_DESCRIPTION,
-  },
 
-  twitter: {
-    card: 'summary_large_image',
-    ...(process.env.TWITTER_CREATOR ? { creator: process.env.TWITTER_CREATOR } : {}),
-    ...(process.env.TWITTER_SITE ? { site: process.env.TWITTER_SITE } : {}),
-  },
+    robots: {
+      index: true,
+      follow: true,
+    },
 
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: '32x32' },
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-    ],
-  },
+    openGraph: {
+      type: 'website',
+      siteName: SITE_NAME,
+      title: SITE_NAME,
+      description: SITE_DESCRIPTION,
+    },
+
+    twitter: {
+      card: 'summary_large_image',
+      ...(process.env.TWITTER_CREATOR ? { creator: process.env.TWITTER_CREATOR } : {}),
+      ...(process.env.TWITTER_SITE ? { site: process.env.TWITTER_SITE } : {}),
+    },
+
+    icons: {
+      icon: faviconURL
+        ? [{ url: faviconURL }]
+        : [
+            { url: '/favicon.ico', sizes: '32x32' },
+            { url: '/favicon.svg', type: 'image/svg+xml' },
+          ],
+    },
+  }
 }
 
 const dmSans = localFont({
