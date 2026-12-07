@@ -1,199 +1,324 @@
+<img src="https://cdn.assamlabs.com/assam-labs-logo-1784269335569.svg" alt="Assam Labs Ecommerce Logo" width="56" />
+
 # Assam Labs Ecommerce
 
-**An open-source, production-ready ecommerce platform built with Payload CMS and Next.js.**
+**A complete, production-ready, open-source e-commerce platform built on Payload CMS and Next.js.**  
+Skip the recurring SaaS fees and weeks of boilerplate wiring. Launch a self-hosted store with **Razorpay payments, Shiprocket live shipping, Google OAuth, reviews, a full blog CMS, and a redesigned storefront** — configured purely through environment variables.
 
-Assam Labs Ecommerce is a customizable ecommerce solution designed to help businesses launch and manage their online stores without building everything from scratch.
+![Payload CMS](https://img.shields.io/badge/Payload_CMS-3.x-000000?style=flat-square)
+![Next.js](https://img.shields.io/badge/Next.js-App_Router-000000?style=flat-square&logo=next.js&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-316192?style=flat-square&logo=postgresql&logoColor=white)
+![Razorpay](https://img.shields.io/badge/Razorpay-Payments-02042B?style=flat-square&logo=razorpay&logoColor=3395FF)
+![Shiprocket](https://img.shields.io/badge/Shiprocket-Shipping-7451EB?style=flat-square)
+![Cloudflare R2](https://img.shields.io/badge/Cloudflare_R2-Storage-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-2ea44f?style=flat-square)
 
-It combines a modern storefront, a powerful CMS, and ready-to-use ecommerce integrations in one application. The project is India-first, with support for Indian payment and shipping services, while remaining open to broader use and future integrations.
+<br />
 
-**Built by [Assam Labs](https://assamlabs.com)**
+<!-- Replace with your full-width hero storefront screenshot or demo GIF -->
+<img src="./assets/storefront-hero.gif" alt="Assam Labs Ecommerce Storefront Preview" width="100%" />
 
----
+| 📚 Official Documentation                                | 🚀 Live Demo                                          | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
+| :------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| [**Read the Full Docs »**](https://docs.your-domain.com) | [**View Storefront »**](https://demo.your-domain.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
 
-## Documentation
-
-Visit the [official Assam Labs Ecommerce documentation](https://docs.assamlabs.com/assamlabs-ecommerce) for setup instructions, feature details, and project information.
-
-The documentation currently includes:
-
-- **Overview** — Introduction to the project.
-- **Prerequisites** — Requirements before installation.
-- **Features** — Explore the available functionality.
-- **Feature Comparison** — Understand how the project compares with the original template.
-- **Installation** — Install the application and configure environment variables.
-- **Quick Start** — Set up your administrator account, first product, pickup address, and homepage.
-- **Bug Fixes** — Information about fixes and improvements.
-
-Developer documentation covering architecture, development workflows, and integration development will be expanded as the project evolves.
-
-## Features
-
-### Storefront & Content Management
-
-- Modern, responsive ecommerce storefront.
-- Payload CMS-powered administration dashboard.
-- Product and category management.
-- Flexible pages built using reusable content blocks.
-- Product galleries and SEO metadata.
-- Homepage and storefront content managed through the CMS.
-
-### Ecommerce Functionality
-
-- Product pricing in Indian Rupees (INR).
-- Shopping cart and checkout functionality.
-- Customer accounts and order management.
-- Product reviews with administrator approval.
-- Product weight and dimensions for shipping calculations.
-- Shipping rate calculation based on delivery PIN codes.
-- Delivery and shipping functionality through integrated services.
-
-### Built-in Integrations
-
-The application comes with integrations already implemented, so you don't need to manually connect each service in the codebase.
-
-| Service       | Purpose                              |
-| ------------- | ------------------------------------ |
-| Razorpay      | Payment processing                   |
-| Shiprocket    | Shipping rates and delivery services |
-| Google OAuth  | Customer authentication              |
-| Cloudflare R2 | Media and file storage               |
-| Resend        | Transactional emails                 |
-
-Configure the required credentials through environment variables to enable the corresponding services.
-
-### Technology Stack
-
-- **Framework:** Next.js
-- **CMS:** Payload CMS
-- **Database:** PostgreSQL
-- **Styling:** Tailwind CSS
-- **UI Components:** shadcn/ui
-- **File Storage:** Cloudflare R2 through S3-compatible storage
-- **Payments:** Razorpay
-- **Shipping:** Shiprocket
-- **Authentication:** Google OAuth
-- **Email:** Resend
+> **Official Documentation:** Looking for detailed setup guides, architecture breakdowns, and integration walkthroughs? Read the **[Assam Labs Ecommerce Docs](https://docs.your-domain.com)** for the complete and most up-to-date reference.
 
 ---
 
-## Getting Started
+## Table of Contents
 
-Getting started is straightforward. Install the dependencies, configure your environment variables, and run the application.
+- [Why Assam Labs Ecommerce?](#why-assam-labs-ecommerce)
+- [Product Showcase](#product-showcase)
+- [Complete Feature Breakdown](#complete-feature-breakdown)
+- [Assam Labs Ecommerce vs. Official Payload Ecommerce](#assam-labs-ecommerce-vs-official-payload-ecommerce)
+- [Upstream Bug Fixes](#upstream-bug-fixes)
+- [Tech Stack & Pre-Wired Integrations](#tech-stack--pre-wired-integrations)
+- [Prerequisites](#prerequisites)
+- [Quick Installation](#quick-installation)
+- [Growing Beyond India & Contributing](#growing-beyond-india--contributing)
+- [License](#license)
 
-### Requirements
+---
 
-Before installing, make sure you have:
+## Why Assam Labs Ecommerce?
 
-- Node.js
-- pnpm
-- PostgreSQL database
-- Credentials for the integrations you intend to use
+Launching an online store usually forces a bad trade-off: pay compounding monthly subscriptions and plugin fees on hosted SaaS platforms, or spend weeks assembling plugins, fixing template bugs, and designing a storefront from scratch on open-source starters.
 
-### Installation
+**Assam Labs Ecommerce eliminates that gap.** Built on top of `@payloadcms/plugin-ecommerce`, it ships as a cohesive, production-ready storefront and admin backend:
 
-Clone the repository:
+- **Zero Code-Level Configuration:** Razorpay, Shiprocket, Google OAuth, Cloudflare R2, and Resend are already implemented and wired together. Drop your credentials into `.env`, run `pnpm dev`, and start adding products.
+- **Purpose-Built for Indian E-Commerce (Adaptable Globally):** Native INR pricing, Razorpay checkout, Shiprocket live courier rates, PIN code delivery checks, volumetric package calculations, and domestic pickup address workflows work out of the box—while remaining 100% open source for developers worldwide to adapt to their local markets.
+- **Built for Both Store Owners & Developers:** Store owners can manage products, branding, favicons, shipping rules, pages, blogs, and orders directly from the Payload Admin Panel with no coding required. Developers get clean, full-stack Next.js + Payload source code with zero vendor lock-in.
+
+---
+
+## Product Showcase
+
+<!-- Replace the placeholder paths below with your full-width screenshots or GIFs -->
+
+### Storefront & Shop Page
+
+<img src="./assets/showcase-shop.png" alt="Assam Labs Ecommerce Storefront and Shop Page" width="100%" />
+
+<br />
+
+### Product Page, Reviews & PIN Code Delivery Check
+
+<img src="./assets/showcase-product.png" alt="Product Page with Two-Column Description, Reviews, and Shiprocket PIN Check" width="100%" />
+
+<br />
+
+### Redesigned Cart & Checkout Flow
+
+<img src="./assets/showcase-checkout.png" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
+
+<br />
+
+### Payload CMS Admin Panel & Live Inventory
+
+<img src="./assets/showcase-admin.png" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
+
+---
+
+## Complete Feature Breakdown
+
+### 🛍️ Redesigned Storefront & Product Experience
+
+- **Modern Shop Page:** Redesigned product listing with built-in pagination and consistent card layouts powered by product gallery images.
+- **High-Conversion Product Page:** Structured buy box with variant selection, pricing, ratings, delivery estimates, and related products.
+- **Two-Column Product Descriptions:** Dedicated Lexical-based rich-text description layout separated from the main product details for comfortable reading.
+- **Improved Product Search:** Fast, reliable product discovery with fixed plain-text indexing for Lexical product descriptions.
+- **Rich Categories:** Organize catalogs with category images and dedicated storefront category showcase blocks.
+- **Responsive by Default:** Consistent shopping experience across desktop, tablet, and mobile viewports.
+
+### 🧱 Block-Based Page Builder, Blog & SEO
+
+- **Growing Block Library:** Build and arrange storefront pages directly from Payload CMS using Hero Blocks, Featured Product Blocks, Product Display Blocks, Category Image & Name Blocks, Promotional Banner Blocks (with interactive item pointers), and Search Blocks.
+- **Built-in Blog System:** Complete blog backend and frontend supporting rich structured content, SEO metadata, and structured data to drive organic traffic.
+- **Navigation & Sitemap Controls:** Manage navigation links manually in the CMS with per-link search-engine indexing controls and automatic sitemap inclusion.
+
+### 🎨 Dynamic Store Branding (No Code Changes)
+
+- **Header & Footer Globals:** Extended header controls and a completely rebuilt **Site Footer** global for managing store logo, site name visibility, tagline visibility, and navigation links.
+- **Dynamic Favicon Management:** Upload and update your website favicon directly from Site Settings in the Payload Admin Panel—loaded dynamically on the frontend.
+
+### 💳 Payments & Checkout
+
+- **Razorpay Integration:** Pre-configured payment gateway supporting Indian payment workflows (switch between test and live keys via `.env`).
+- **Redesigned Cart & Checkout:** Structured purchasing flow with backend checkout validation and transparent order/shipping charge breakdowns.
+- **INR Currency Support:** Currency handling and pricing displays adapted across the storefront and checkout for the Indian market.
+
+### 🚚 Advanced Shipping Engine (Shiprocket + Custom Rules)
+
+- **Live Courier Rates:** Automatically fetch real-time shipping options and charges from **Shiprocket** during checkout.
+- **Custom Volumetric & Weight Calculation:** Built-in package calculation algorithm that combines item weight and volumetric dimensions—supporting both general product dimensions and variant-specific dimensions.
+- **Product-Page PIN Code Check:** Customers can enter their PIN code directly on the product page to check delivery availability, estimated charges, and delivery timelines before adding to cart.
+- **Flexible Shipping Controls:** Configure a **Fixed Shipping Price** or a **Free Shipping Threshold** directly in Site Settings—complete with a live **Free Shipping Progress Indicator** in the storefront cart.
+- **Shipping Quote Validity:** Quotes are persisted in the backend with defined validity periods so expired rates are never applied.
+- **Pickup Address Management:** Configure a default pickup address in Site Settings and manage pickup addresses in the Admin Panel.
+- **Integrated Shipment Tracking:** Once an order is dispatched and its AWB is updated in the admin workflow, live Shiprocket tracking automatically appears in the customer's order section.
+
+### 📦 Orders, Receipts & Transactional Emails
+
+- **Professional Order IDs:** Replaces raw sequential IDs with a clean, production-grade order ID format.
+- **Detailed Order Receipts:** Clear charge breakdowns accessible to customers on their orders.
+- **Automated Order Confirmation Emails:** Powered by **Resend**, automatically sending customers an email with order details, full receipt breakdown, and your store's uploaded logo.
+- **Redesigned Customer Orders Page:** Polished order history interface with pagination, order details, and shipment tracking.
+
+### 🔐 Customer Auth, Reviews & Admin Operations
+
+- **Google OAuth Authentication:** Replaces the vulnerable public email/password signup flow with Google Login (with optional admin support) to eliminate fake accounts and spam registrations.
+- **Product Reviews & Ratings:** Customers can submit reviews and star ratings, displayed on product pages and across product cards.
+- **Live Inventory Display:** Custom read-only admin field that fetches real-time available stock from the main product document via a dedicated API route—eliminating stale draft-version stock counts.
+- **One-Click Inventory Refresh:** Refresh live stock counts directly inside the product editor without reloading the page.
+
+---
+
+## Assam Labs Ecommerce vs. Official Payload Ecommerce
+
+Assam Labs Ecommerce retains the full power of `@payloadcms/plugin-ecommerce` while adding the storefront, integrations, and operational tooling required to run a real store.
+
+| Feature                  | Payload Ecommerce (Official)   | Assam Labs Ecommerce                                                                                                                              |
+| :----------------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Storefront UI**        | Basic starter template         | Redesigned Shop (paginated), Product, Cart, Checkout & Orders                                                                                     |
+| **Product Descriptions** | Standard content block         | Dedicated two-column Lexical editor layout                                                                                                        |
+| **Page Builder Blocks**  | Basic blocks                   | Extensive, growing block library — Hero, Featured Products, Product Displays, Category Images & Names, Banners w/ Item Pointers, Search, and more |
+| **Payments**             | Configurable (Stripe template) | Pre-wired **Razorpay** integration (INR)                                                                                                          |
+| **Shipping Rates**       | —                              | **Shiprocket** live rates + custom weight/volumetric algorithm                                                                                    |
+| **Shipping Controls**    | —                              | PIN code delivery estimates, Fixed Shipping, Free Shipping threshold & cart progress bar, Pickup Addresses, Quote validity                        |
+| **Shipment Tracking**    | —                              | Integrated **Shiprocket** AWB tracking in customer orders                                                                                         |
+| **Authentication**       | Open email/password            | **Google OAuth** (eliminates spam signups)                                                                                                        |
+| **Reviews & Ratings**    | —                              | Built-in customer reviews & star ratings across product displays                                                                                  |
+| **Blog & SEO**           | —                              | Full Blog CMS, structured data, sitemap & navigation indexing controls                                                                            |
+| **Store Branding**       | Basic header/footer            | Logo, site name/tagline toggles, rebuilt Footer globals, **Dynamic Favicon**                                                                      |
+| **Orders & Emails**      | Basic order records            | Upgraded Order IDs, charge receipts & **Resend** confirmation emails w/ logo                                                                      |
+| **Admin Inventory**      | Standard inventory field       | **Live Inventory Display** (API-backed) + manual refresh button                                                                                   |
+
+> For the complete side-by-side feature classification matrix, see the **[Feature Comparison Guide](https://docs.assamlabs.com/assamlabs-ecommerce/feature-comparison)**.
+
+---
+
+## Upstream Bug Fixes
+
+Built against `@payloadcms/plugin-ecommerce` `v3.85.1`, Assam Labs Ecommerce fixes and adapts several bugs discovered in the official template:
+
+<details>
+<summary><strong>View all 6 resolved issues and adaptations</strong></summary>
+
+| Issue                       | Root Cause in Upstream                                                                  | Resolution in Assam Labs Ecommerce                                           |
+| :-------------------------- | :-------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| **Currency Handling**       | Hardcoded `priceInUSD` references prevented switching currencies via admin alone.       | Adapted references for **INR** across the application.                       |
+| **Product Search**          | Passed `product.description` as a Lexical rich-text object instead of plain text.       | Fixed description handling so product search queries work reliably.          |
+| **Product SEO Description** | SEO output expected plain text but received a Lexical object.                           | Fixed Lexical-to-plain-text handling for accurate SEO metadata.              |
+| **Customer Registration**   | Public API allowed unverified email/password signups, enabling unlimited fake accounts. | Removed open email registration and replaced with **Google OAuth**.          |
+| **Product Display Images**  | Product cards pulled from SEO meta images instead of product galleries.                 | Updated storefront displays to source directly from the **Product Gallery**. |
+| **Footer Links**            | Default footer failed to register links and did not render on the frontend.             | Replaced with new **Site Footer globals** and a dedicated footer component.  |
+
+</details>
+
+---
+
+## Tech Stack & Pre-Wired Integrations
+
+| Layer              | Technology / Service  | Purpose                                                  |
+| :----------------- | :-------------------- | :------------------------------------------------------- |
+| **Framework**      | Next.js & Payload CMS | Full-stack storefront and headless CMS admin             |
+| **Database**       | PostgreSQL            | Primary data store via Payload's Postgres adapter        |
+| **Payments**       | Razorpay              | Payment gateway and transaction processing               |
+| **Shipping**       | Shiprocket            | Live courier rates, PIN code estimates, and AWB tracking |
+| **Authentication** | Google OAuth          | Secure customer (and optional admin) sign-in             |
+| **Media Storage**  | Cloudflare R2         | S3-compatible external media storage                     |
+
+---
+
+## Prerequisites
+
+Ensure the following are installed before starting:
+
+- **Node.js:** `^18.20.2` or `>=20.9.0` (LTS recommended)
+- **pnpm:** Package manager (`corepack enable && corepack prepare pnpm@latest --activate`)
+- **PostgreSQL:** Running local or hosted PostgreSQL instance
+- **Git:** For cloning and version control
+
+---
+
+## Quick Installation
+
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ASSAM-LABS/REPOSITORY-NAME.git
-cd REPOSITORY-NAME
+git clone [https://github.com/assam-labs/assamlabs-ecommerce.git](https://github.com/assam-labs/assamlabs-ecommerce.git)
+cd assamlabs-ecommerce
 ```
 
-Install dependencies:
+### 2. Install dependencies
 
 ```bash
 pnpm install
 ```
 
-Configure your environment variables using the provided `.env.example` file or the Installation documentation.
+### 3. Configure environment variables
 
-Start the development server:
+Create a `.env` file in the project root (or copy from `.env.example` if present):
+
+```bash
+cp .env.example .env
+```
+
+Generate separate secure secrets for `PAYLOAD_SECRET` and `USER_REGISTRATION_SECRET`:
+
+```bash
+openssl rand -base64 32
+```
+
+<details>
+<summary><strong>Click to view all Environment Variables</strong></summary>
+<br />
+<pre><code># --- Application & Payload CMS ---
+PAYLOAD_SECRET=
+DATABASE_URL=
+SITE_NAME="Assam Labs Ecommerce"
+PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
+NEXT_PUBLIC_SERVER_URL=http://localhost:3000
+TWITTER_CREATOR="@assamlabs"
+TWITTER_SITE="https://nextjs.org/commerce"
+PREVIEW_SECRET=
+
+# --- Razorpay (Payments) ---
+
+NEXT_PUBLIC_RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+
+# --- Google OAuth (Authentication) ---
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+NEXT_PUBLIC_GOOGLE_CLIENT_ID= # Must match GOOGLE_CLIENT_ID
+
+# --- User Registration Security ---
+
+USER_REGISTRATION_SECRET=
+
+# --- Shiprocket (Shipping) ---
+
+SHIPROCKET_EMAIL=
+SHIPROCKET_PASSWORD=
+
+# --- Cloudflare R2 (Media Storage) ---
+
+R2_ENDPOINT=
+R2_BUCKET=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_PUBLIC_BASE_URL=
+
+# --- Resend (Transactional Emails) ---
+
+RESEND_API_KEY=
+RESEND_FROM_EMAIL=
+RESEND_FROM_NAME="Assam Labs Ecommerce"</code></pre>
+
+</details>
+
+> **Note — Stripe Variables:** Stripe is not currently supported in Assam Labs Ecommerce. If `STRIPE_*` variables appear in your `.env.example`, you can safely leave them empty.
+
+### 4. Start the development server
 
 ```bash
 pnpm dev
 ```
 
-Open the application:
+- **Storefront:** `http://localhost:3000`
+- **Admin Dashboard:** `http://localhost:3000/admin`
 
-- **Storefront:** http://localhost:3000
-- **Admin Dashboard:** http://localhost:3000/admin
-
-For the complete setup instructions, see the **Installation** and **Quick Start** guides in the project documentation.
+> **Next Steps:** Ready to create your admin account, add your first product, configure pickup addresses, and build your homepage? Follow the **[Quick Start Guide](https://docs.your-domain.com/quick-start)** in the official documentation.
 
 ---
 
-## Documentation
+## Growing Beyond India & Contributing
 
-The documentation covers the initial setup and store management workflow.
+While the default configuration is tailored for the Indian market (INR, Razorpay, Shiprocket), Assam Labs Ecommerce is built to grow globally.
 
-- **Overview** — Introduction to Assam Labs Ecommerce.
-- **Features** — Explore the available functionality.
-- **Installation** — Set up the application and configure environment variables.
-- **Quick Start** — Create your administrator account, add products, configure your pickup address, and publish your homepage.
+We actively welcome **contributions, pull requests, and collaborations** — especially for:
 
-More detailed developer documentation covering the architecture, development workflows, and integration development is planned.
+- Additional payment gateways and regional shipping providers
+- Multi-currency support improvements
+- New page-builder blocks and storefront enhancements
+- Bug reports and documentation improvements
 
----
-
-## Current Limitations
-
-Assam Labs Ecommerce currently includes built-in support for a limited set of service providers:
-
-- **Payments:** Razorpay
-- **Shipping:** Shiprocket
-- **Authentication:** Google OAuth
-
-Changing an existing provider or introducing a new service may require developer-level code changes and integration work. Integrations are not yet managed through a simple plugin installation system.
-
-These integrations are maintained by Assam Labs, and the repository continues to evolve.
-
-### Where We Want to Go
-
-Our long-term goal is to make the platform more modular and extensible, reducing the need for developer-level configuration.
-
-We envision an ecosystem where adding or replacing a payment provider, shipping service, or other integration could be as simple as installing a plugin and entering the required credentials.
-
----
-
-## Contributing
-
-Assam Labs Ecommerce is an evolving open-source project, and contributions are welcome.
-
-We would especially appreciate contributions that help make the platform more flexible and easier to extend.
-
-Some areas where contributions would be valuable:
-
-- Additional payment and shipping integrations.
-- A more modular, plugin-based integration architecture.
-- Improvements to the storefront and CMS experience.
-- Performance, accessibility, and security improvements.
-- Documentation, bug reports, and feature suggestions.
-
-If you have an idea or would like to contribute, feel free to open an issue or submit a pull request.
-
----
-
-## Project Status
-
-The application is designed for production use, with its currently implemented features and integrations maintained by Assam Labs.
-
-The broader ecosystem, developer documentation, and extensibility architecture are still evolving.
-
-We welcome feedback and contributions as the project grows.
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feat/amazing-feature`)
+3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
+4. Push to the branch (`git push origin feat/amazing-feature`)
+5. Open a Pull Request
 
 ---
 
 ## License
 
-This project is open source. See the [LICENSE](./LICENSE) file for the applicable license and usage terms.
+Distributed under the **MIT License**. See [`LICENSE`](./LICENSE) for more information.
 
 ---
 
-## About Assam Labs
-
-[Assam Labs](https://assamlabs.com) is a software and product development company based in Assam, Northeast India.
-
-We build software, explore new technologies, and develop solutions with a focus on making technology more accessible and useful.
-
-**Technology born in Assam, built for the world.**
-
-Website: https://assamlabs.com
+Built by **[Assam Labs](https://www.assamlabs.com/)** · Powered by **[Payload CMS](https://payloadcms.com)**
