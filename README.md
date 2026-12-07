@@ -76,25 +76,25 @@ Launching an online store usually forces a bad trade-off: pay compounding monthl
 
 ### Storefront & Shop Page
 
-<img src="./assets/showcase-shop.png" alt="Assam Labs Ecommerce Storefront and Shop Page" width="100%" />
+<img src="./.github/assets/shop-page.webp" alt="Assam Labs Ecommerce Storefront and Shop Page" width="100%" />
 
 <br />
 
 ### Product Page, Reviews & PIN Code Delivery Check
 
-<img src="./assets/showcase-product.png" alt="Product Page with Two-Column Description, Reviews, and Shiprocket PIN Check" width="100%" />
+<img src="./.github/assets/product-page-demo.gif" alt="Product Page with Two-Column Description, Reviews, and Shiprocket PIN Check" width="100%" />
 
 <br />
 
 ### Redesigned Cart & Checkout Flow
 
-<img src="./assets/showcase-checkout.png" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
+<img src="./.github/assets/checkout-page.webp" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
 
 <br />
 
 ### Payload CMS Admin Panel & Live Inventory
 
-<img src="./assets/showcase-admin.png" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
+<img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
 
 ---
 
