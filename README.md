@@ -35,9 +35,9 @@ Skip the recurring SaaS fees and weeks of boilerplate wiring. Launch a self-host
   </tr>
 </table>
 
-| 📚 Official Documentation                                | 🚀 Live Demo                                          | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
-| :------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| [**Read the Full Docs »**](https://docs.your-domain.com) | [**View Storefront »**](https://demo.your-domain.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
+| 📚 Official Documentation                                                  | 🚀 Live Demo                                          | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
+| :------------------------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| [**Read the Full Docs »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**View Storefront »**](https://demo.your-domain.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
 
 > **Official Documentation:** Looking for detailed setup guides, architecture breakdowns, and integration walkthroughs? Read the **[Assam Labs Ecommerce Docs](https://docs.your-domain.com)** for the complete and most up-to-date reference.
 
@@ -80,9 +80,15 @@ Launching an online store usually forces a bad trade-off: pay compounding monthl
 
 <br />
 
-### Product Page, Reviews & PIN Code Delivery Check
+### Product Page
 
-<img src="./.github/assets/product-page-demo.gif" alt="Product Page with Two-Column Description, Reviews, and Shiprocket PIN Check" width="100%" />
+<img src="./.github/assets/product-page-demo.gif" alt="Product Page with Two-Column Product Details and Info" width="100%" />
+
+<br />
+
+### Product Reviews & PIN Code Delivery Check
+
+<img src="./.github/assets/pin-check-review.gif" alt="Product Page with Reviews, and Shiprocket PIN Code Delivery Check" width="100%" />
 
 <br />
 
@@ -92,7 +98,7 @@ Launching an online store usually forces a bad trade-off: pay compounding monthl
 
 <br />
 
-### Payload CMS Admin Panel & Live Inventory
+### Payload CMS Admin Panel
 
 <img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
 
@@ -325,9 +331,9 @@ We actively welcome **contributions, pull requests, and collaborations** — esp
 - Bug reports and documentation improvements
 
 1. Fork the repository
-2. Create your feature branch (`git checkout -b feat/amazing-feature`)
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
 3. Commit your changes (`git commit -m 'feat: add amazing feature'`)
-4. Push to the branch (`git push origin feat/amazing-feature`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
 ---
