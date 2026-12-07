@@ -1417,12 +1417,12 @@ export interface Address {
  */
 export interface Review {
   id: number;
+  status: 'pending' | 'approved' | 'rejected';
   product: number | Product;
   customer: number | User;
   rating: number;
   title: string;
   content: string;
-  status: 'pending' | 'approved' | 'rejected';
   updatedAt: string;
   createdAt: string;
 }
@@ -2130,12 +2130,12 @@ export interface MediaSelect<T extends boolean = true> {
  * via the `definition` "reviews_select".
  */
 export interface ReviewsSelect<T extends boolean = true> {
+  status?: T;
   product?: T;
   customer?: T;
   rating?: T;
   title?: T;
   content?: T;
-  status?: T;
   updatedAt?: T;
   createdAt?: T;
 }

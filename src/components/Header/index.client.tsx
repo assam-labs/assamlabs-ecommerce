@@ -52,7 +52,7 @@ export function HeaderClient({ header, siteSettings }: Props) {
           {/* Mobile Menu */}
           <div className="flex shrink-0 md:hidden">
             <Suspense fallback={null}>
-              <MobileMenu menu={menu} />
+              <MobileMenu menu={menu} siteName={siteName} />
             </Suspense>
           </div>
 

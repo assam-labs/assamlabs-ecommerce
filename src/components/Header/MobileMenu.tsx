@@ -22,9 +22,10 @@ import { GoogleLoginButton } from '@/components/auth/GoogleLoginButton'
 
 interface Props {
   menu: NavigationLink[]
+  siteName?: string | null
 }
 
-export function MobileMenu({ menu }: Props) {
+export function MobileMenu({ menu, siteName }: Props) {
   const { user } = useAuth()
 
   const pathname = usePathname()
@@ -61,7 +62,7 @@ export function MobileMenu({ menu }: Props) {
 
       <SheetContent side="left" className="px-4">
         <SheetHeader className="px-0 pt-4 pb-0">
-          <SheetTitle>My Store</SheetTitle>
+          <SheetTitle>{siteName ?? 'Store'}</SheetTitle>
           <SheetDescription />
         </SheetHeader>
 

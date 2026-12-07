@@ -29,48 +29,6 @@ export const Reviews: CollectionConfig = {
 
     fields: [
         {
-            name: 'product',
-            type: 'relationship',
-            relationTo: 'products',
-            required: true,
-            index: true,
-        },
-
-        {
-            name: 'customer',
-            type: 'relationship',
-            relationTo: 'users',
-            required: true,
-            index: true,
-            admin: {
-                readOnly: true,
-            },
-        },
-
-        {
-            name: 'rating',
-            type: 'number',
-            required: true,
-            min: 1,
-            max: 5,
-            admin: {
-                step: 1,
-            },
-        },
-
-        {
-            name: 'title',
-            type: 'text',
-            required: true,
-        },
-
-        {
-            name: 'content',
-            type: 'textarea',
-            required: true,
-        },
-
-        {
             name: 'status',
             type: 'select',
             defaultValue: 'pending',
@@ -97,5 +55,59 @@ export const Reviews: CollectionConfig = {
                 },
             },
         },
+        {
+            name: 'product',
+            type: 'relationship',
+            relationTo: 'products',
+            required: true,
+            index: true,
+            admin: {
+                readOnly: true,
+            },
+        },
+
+        {
+            name: 'customer',
+            type: 'relationship',
+            relationTo: 'users',
+            required: true,
+            index: true,
+            admin: {
+                readOnly: true,
+            },
+        },
+
+        {
+            name: 'rating',
+            type: 'number',
+            required: true,
+            min: 1,
+            max: 5,
+            admin: {
+                step: 1,
+                readOnly: true,
+            },
+
+        },
+
+        {
+            name: 'title',
+            type: 'text',
+            required: true,
+            admin: {
+                readOnly: true,
+            },
+        },
+
+        {
+            name: 'content',
+            type: 'textarea',
+            required: true,
+            admin: {
+                readOnly: true,
+            },
+        },
+
+
     ],
 }

@@ -86,8 +86,11 @@ export const Pages: CollectionConfig = {
       type: 'tabs',
       tabs: [
         {
-          fields: [hero],
           label: 'Hero',
+          admin: {
+            condition: () => false,
+          },
+          fields: [hero],
         },
         {
           fields: [
