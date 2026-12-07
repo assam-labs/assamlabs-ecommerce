@@ -16,7 +16,24 @@ Skip the recurring SaaS fees and weeks of boilerplate wiring. Launch a self-host
 <br />
 
 <!-- Replace with your full-width hero storefront screenshot or demo GIF -->
-<img src="./assets/storefront-hero.gif" alt="Assam Labs Ecommerce Storefront Preview" width="100%" />
+<img src="./.github/assets/landing-page-demo.gif" alt="Assam Labs Ecommerce Storefront Preview" width="100%" />
+
+## Lead Developer & Credits
+
+<table>
+  <tr>
+    <td align="center" width="120">
+      <a href="https://github.com/nat-ork">
+        <img src="https://cdn.assamlabs.com/rohit-singh-profile-20260719-d94bb61b.webp" width="90" alt="Lead Developer" /><br />
+      </a>
+    </td>
+    <td>
+      <strong>Rohit Singh</strong> — <em>Lead Developer & Creator</em><br />
+      Special thanks to the lead developer behind <strong>Assam Labs Ecommerce</strong> for architecting the storefront, building the integrations, and maintaining the project.<br /><br />
+      <a href="https://www.rohitsingh.pro/">Profile</a> · <a href="https://www.assamlabs.com/author/rohit-singh">Assam Labs</a>
+    </td>
+  </tr>
+</table>
 
 | 📚 Official Documentation                                | 🚀 Live Demo                                          | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
 | :------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
