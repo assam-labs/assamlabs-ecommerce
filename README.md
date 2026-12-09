@@ -39,7 +39,7 @@ Skip the recurring SaaS fees and weeks of boilerplate wiring. Launch a self-host
 | :------------------------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
 | [**Read the Full Docs »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**View Storefront »**](https://demo.your-domain.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
 
-> **Official Documentation:** Looking for detailed setup guides, architecture breakdowns, and integration walkthroughs? Read the **[Assam Labs Ecommerce Docs](https://docs.your-domain.com)** for the complete and most up-to-date reference.
+> **Official Documentation:** Looking for detailed setup guides, architecture breakdowns, and integration walkthroughs? Read the **[Assam Labs Ecommerce Docs](https://docs.assamlabs.com/assamlabs-ecommerce)** for the complete and most up-to-date reference.
 
 ---
 
@@ -72,35 +72,56 @@ Launching an online store usually forces a bad trade-off: pay compounding monthl
 
 ## Product Showcase
 
-<!-- Replace the placeholder paths below with your full-width screenshots or GIFs -->
-
 ### Storefront & Shop Page
+
+A clean, responsive catalog layout with built-in pagination, category navigation, and gallery-powered product cards.
 
 <img src="./.github/assets/shop-page.webp" alt="Assam Labs Ecommerce Storefront and Shop Page" width="100%" />
 
 <br />
 
-### Product Page
+### Product Experience & Customer Trust
 
-<img src="./.github/assets/product-page-demo.gif" alt="Product Page with Two-Column Product Details and Info" width="100%" />
+Pair structured two-column product descriptions with real-time **Shiprocket PIN code delivery checks** and customer reviews.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="./.github/assets/product-page-demo.gif" alt="Product Page with Two-Column Product Details and Info" width="100%" />
+      <br /><br />
+      <strong>Product Page &amp; Rich Descriptions</strong><br />
+      <sub>Variant selection, pricing, and a dedicated two-column Lexical content layout.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="./.github/assets/pin-check-review.gif" alt="Product Page with Reviews, and Shiprocket PIN Code Delivery Check" width="100%" />
+      <br /><br />
+      <strong>Reviews &amp; PIN Code Delivery Check</strong><br />
+      <sub>Live Shiprocket delivery estimates and star ratings directly on the product page.</sub>
+    </td>
+  </tr>
+</table>
 
 <br />
 
-### Product Reviews & PIN Code Delivery Check
+### Checkout & Store Management
 
-<img src="./.github/assets/pin-check-review.gif" alt="Product Page with Reviews, and Shiprocket PIN Code Delivery Check" width="100%" />
+Explore the redesigned purchasing flow and the extended Payload CMS admin experience:
+
+<details>
+  <summary><strong>🛒 Redesigned Cart &amp; Checkout Flow</strong> — <em>Click to preview</em></summary>
+  <br />
+  <p>Structured checkout featuring backend validation, a live free-shipping progress bar, Shiprocket courier rates, and Razorpay payments.</p>
+  <img src="./.github/assets/checkout-page.webp" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
+</details>
 
 <br />
 
-### Redesigned Cart & Checkout Flow
-
-<img src="./.github/assets/checkout-page.webp" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
-
-<br />
-
-### Payload CMS Admin Panel
-
-<img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
+<details>
+  <summary><strong>⚙️ Payload CMS Admin Panel &amp; Live Inventory</strong> — <em>Click to preview</em></summary>
+  <br />
+  <p>Manage products, Site Settings, dynamic favicons, shipping rules, and real-time available stock without touching code.</p>
+  <img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
+</details>
 
 ---
 
