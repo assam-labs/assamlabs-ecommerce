@@ -82,7 +82,7 @@ A clean, responsive catalog layout with built-in pagination, category navigation
 
 ### Product Experience & Customer Trust
 
-Pair structured two-column product descriptions with real-time **Shiprocket PIN code delivery checks** and customer reviews.
+Structured product pages designed for readability and conversion.
 
 <table>
   <tr>
@@ -96,34 +96,39 @@ Pair structured two-column product descriptions with real-time **Shiprocket PIN 
       <img src="./.github/assets/pin-check-review.gif" alt="Product Page with Reviews, and Shiprocket PIN Code Delivery Check" width="100%" />
       <br /><br />
       <strong>Reviews &amp; PIN Code Delivery Check</strong><br />
-      <sub>Live Shiprocket delivery estimates and star ratings directly on the product page.</sub>
+      <sub>Live Shiprocket delivery estimates and verified customer ratings on the product page.</sub>
     </td>
   </tr>
 </table>
 
 <br />
 
-### Checkout & Store Management
+### Redesigned Cart & Checkout Flow
 
-Explore the redesigned purchasing flow and the extended Payload CMS admin experience:
-
-<details>
-  <summary><strong>🛒 Redesigned Cart &amp; Checkout Flow</strong> — <em>Click to preview</em></summary>
-  <br />
-  <p>Structured checkout featuring backend validation, a live free-shipping progress bar, Shiprocket courier rates, and Razorpay payments.</p>
-  <img src="./.github/assets/checkout-page.webp" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
-</details>
+<table>
+  <tr>
+    <td width="38%" valign="middle">
+      <strong>Built for Smooth Indian Checkouts</strong>
+      <p>A structured, distraction-free purchasing flow backed by server-side validation.</p>
+      <ul>
+        <li><strong>Free Shipping Progress:</strong> Live cart indicator toward your configured threshold.</li>
+        <li><strong>Live Courier Rates:</strong> Automatic Shiprocket rate calculation using item weight and volumetric dimensions.</li>
+        <li><strong>Razorpay Ready:</strong> Pre-wired INR checkout with clean order receipts.</li>
+      </ul>
+    </td>
+    <td width="62%" valign="middle">
+      <img src="./.github/assets/checkout-page.webp" alt="Redesigned Cart with Free Shipping Progress and Razorpay Checkout" width="100%" />
+    </td>
+  </tr>
+</table>
 
 <br />
 
-<details>
-  <summary><strong>⚙️ Payload CMS Admin Panel &amp; Live Inventory</strong> — <em>Click to preview</em></summary>
-  <br />
-  <p>Manage products, Site Settings, dynamic favicons, shipping rules, and real-time available stock without touching code.</p>
-  <img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
-</details>
+### Payload CMS Admin Panel
 
----
+Manage products, categories, blogs, dynamic favicons, shipping rules, pickup addresses, and **API-backed live inventory** from a single dashboard—no code changes needed.
+
+## <img src="./.github/assets/admin-panel-demo.gif" alt="Payload CMS Admin Panel with Site Settings and Live Inventory" width="100%" />
 
 ## Complete Feature Breakdown
 
