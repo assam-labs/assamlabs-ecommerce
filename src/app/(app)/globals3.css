@@ -43,8 +43,8 @@
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 86rem;
-  --font-mono: var(--font-geist-mono);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-dm-sans);
 }
 
 @layer utilities {
@@ -122,9 +122,6 @@
   --border: oklch(82% 0.035 135deg);
   --input: oklch(86% 0.025 125deg);
   --ring: oklch(52% 0.11 145deg);
-
-  /* Font */
-  --font-sans: var(--font-dm-sans);
 
   /* Charts */
   --chart-1: oklch(38% 0.105 145deg);
