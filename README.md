@@ -257,7 +257,7 @@ Ensure the following are installed before starting:
 ### 1. Clone the repository
 
 ```bash
-git clone [https://github.com/assam-labs/assamlabs-ecommerce.git](https://github.com/assam-labs/assamlabs-ecommerce.git)
+git clone https://github.com/assam-labs/assamlabs-ecommerce.git
 cd assamlabs-ecommerce
 ```
 
