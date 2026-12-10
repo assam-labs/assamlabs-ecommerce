@@ -257,7 +257,7 @@ Ensure the following are installed before starting:
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/assam-labs/assamlabs-ecommerce.git
+git clone [https://github.com/assam-labs/assamlabs-ecommerce.git](https://github.com/assam-labs/assamlabs-ecommerce.git)
 cd assamlabs-ecommerce
 ```
 
@@ -275,10 +275,12 @@ Create a `.env` file in the project root (or copy from `.env.example` if present
 cp .env.example .env
 ```
 
+> **Required to Boot:** You must set a valid PostgreSQL connection string in `DATABASE_URL` (along with `PAYLOAD_SECRET`). **The app will not start in dev mode without `DATABASE_URL`.**
+
 Generate separate secure secrets for `PAYLOAD_SECRET` and `USER_REGISTRATION_SECRET`:
 
 ```bash
-openssl rand -base64 32
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
 <details>
@@ -286,6 +288,7 @@ openssl rand -base64 32
 <br />
 <pre><code># --- Application & Payload CMS ---
 PAYLOAD_SECRET=
+# PostgreSQL database connection string (Required to start the app)
 DATABASE_URL=
 SITE_NAME="Assam Labs Ecommerce"
 PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
@@ -341,7 +344,16 @@ pnpm dev
 - **Storefront:** `http://localhost:3000`
 - **Admin Dashboard:** `http://localhost:3000/admin`
 
-> **Next Steps:** Ready to create your admin account, add your first product, configure pickup addresses, and build your homepage? Follow the **[Quick Start Guide](https://docs.assamlabs.com/assamlabs-ecommerce/quick-start)** in the official documentation.
+### 5. First-Time Store Setup
+
+Once the server is running, complete these four steps inside the Admin Panel to get your storefront live:
+
+1. **Create Your First Admin Account (`/admin`):** Open `http://localhost:3000/admin` to register the initial admin account. Even if you haven't generated Google OAuth credentials yet, the **first user** can still be created directly here. Once this first account exists, standard registration is disabled and customers must sign in using **Google OAuth**.
+2. **Configure Site Settings (`Settings → Site Settings`):** Create a **Pickup Address** first, then configure your **Site Name**, **Tagline**, **Site Logo**, **Favicon**, **Default Pickup Address** _(required)_, **Shipping Settings** (free-shipping threshold or fixed rate), and **Payment Settings** _(required for Razorpay checkout display)_.
+3. **Add a Few Products:** Add a handful of initial products with gallery images, pricing, and stock so your catalog, search, and storefront blocks have live data to display.
+4. **Create the `Home` Page:** In **Pages**, create your first page and name it **`Home`** (slug: `home`). **It must be called `Home` (`home`) in order to render at the root URL (`/`).**
+
+> **Full Walkthrough:** Need step-by-step instructions for database setup, shipping configuration, and building out your storefront pages? Follow the **[Quick Start Guide](https://docs.assamlabs.com/assamlabs-ecommerce/quick-start)** in the official documentation.
 
 ---
 
