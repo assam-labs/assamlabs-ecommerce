@@ -177,7 +177,7 @@ Manage products, categories, blogs, dynamic favicons, shipping rules, pickup add
 
 ### 🔐 Customer Auth, Reviews & Admin Operations
 
-- **Google OAuth Authentication:** Replaces the vulnerable public email/password signup flow with Google Login (with optional admin support) to eliminate fake accounts and spam registrations.
+- **Google OAuth Authentication:** Replaces public email/password registration with Google OAuth authentication, reducing fake accounts and spam registrations.
 - **Product Reviews & Ratings:** Customers can submit reviews and star ratings, displayed on product pages and across product cards.
 - **Live Inventory Display:** Custom read-only admin field that fetches real-time available stock from the main product document via a dedicated API route—eliminating stale draft-version stock counts.
 - **One-Click Inventory Refresh:** Refresh live stock counts directly inside the product editor without reloading the page.
@@ -290,8 +290,8 @@ DATABASE_URL=
 SITE_NAME="Assam Labs Ecommerce"
 PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
 NEXT_PUBLIC_SERVER_URL=http://localhost:3000
-TWITTER_CREATOR="@assamlabs"
-TWITTER_SITE="https://nextjs.org/commerce"
+TWITTER_CREATOR=
+TWITTER_SITE=
 PREVIEW_SECRET=
 
 # --- Razorpay (Payments) ---

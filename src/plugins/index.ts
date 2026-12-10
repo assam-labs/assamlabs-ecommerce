@@ -196,6 +196,11 @@ export const plugins: Plugin[] = [
 
   }),
 
+
+
+
+
+
   // Hide the default Ecommerce plugin Footer Global from the admin panel (using our custom Footer Global instead).
   (config) => {
     const footer = config.globals?.find((global) => global.slug === 'footer')
@@ -209,6 +214,8 @@ export const plugins: Plugin[] = [
 
     return config
   },
+
+
 
 
   // Hide the default Ecommerce plugin Footer Global from the admin panel (using our custom Footer Global instead).

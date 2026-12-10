@@ -138,7 +138,7 @@ export default async function BlogPostPage({ params }: Args) {
     sort: '-createdAt',
   })
 
-  // Add review data to each product
+  // Adding review data to each product
   const productsWithReviews = await addReviewSummariesToProducts(products)
 
   const description = post.meta?.description || ''
