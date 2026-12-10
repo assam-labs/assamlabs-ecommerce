@@ -354,7 +354,7 @@ pnpm dev
 Once the server is running, complete these four steps inside the Admin Panel to get your storefront live:
 
 1. **Create Your First Admin Account (`/admin`):** Open `http://localhost:3000/admin` to register the initial admin account. Even if you haven't generated Google OAuth credentials yet, the **first user** can still be created directly here. Once this first account exists, standard registration is disabled and customers must sign in using **Google OAuth**.
-2. **Configure Site Settings (`Settings → Site Settings`):** Create a **Pickup Address** first, then configure your **Site Name**, **Tagline**, **Site Logo**, **Favicon**, **Default Pickup Address** _(required)_, **Shipping Settings** (free-shipping threshold or fixed rate), and **Payment Settings** _(required for Razorpay checkout display)_.
+2. **Configure Site Settings (`Dashboard → Site Settings`):** Create a **Pickup Address** first, then configure your **Site Name**, **Tagline**, **Site Logo**, **Favicon**, **Default Pickup Address** _(required)_, **Shipping Settings** (free-shipping threshold or fixed rate), and **Payment Settings** _(required for Razorpay checkout display)_.
 3. **Add a Few Products:** Add a handful of initial products with gallery images, pricing, and stock so your catalog, search, and storefront blocks have live data to display.
 4. **Create Your Homepage:** Open **Pages** in the admin dashboard, click **Create New**, and set the page title to **exactly `home`** (lowercase) so it renders at the root URL (`/`).
 
