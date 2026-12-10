@@ -35,9 +35,9 @@ Skip the recurring SaaS fees and weeks of boilerplate wiring. Launch a self-host
   </tr>
 </table>
 
-| 📚 Official Documentation                                                  | 🚀 Live Demo                                          | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
-| :------------------------------------------------------------------------- | :---------------------------------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
-| [**Read the Full Docs »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**View Storefront »**](https://demo.your-domain.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
+| 📚 Official Documentation                                                  | 🚀 Live Demo                                                  | ⚡ Quick Start                                                             | 🐛 Issues & Feedback                                                           |
+| :------------------------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| [**Read the Full Docs »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**View Storefront »**](https://ecommerce-demo.assamlabs.com) | [**Installation Guide »**](https://docs.assamlabs.com/assamlabs-ecommerce) | [**Report a Bug »**](https://github.com/assam-labs/assamlabs-ecommerce/issues) |
 
 > **Official Documentation:** Looking for detailed setup guides, architecture breakdowns, and integration walkthroughs? Read the **[Assam Labs Ecommerce Docs](https://docs.assamlabs.com/assamlabs-ecommerce)** for the complete and most up-to-date reference.
 
@@ -341,7 +341,7 @@ pnpm dev
 - **Storefront:** `http://localhost:3000`
 - **Admin Dashboard:** `http://localhost:3000/admin`
 
-> **Next Steps:** Ready to create your admin account, add your first product, configure pickup addresses, and build your homepage? Follow the **[Quick Start Guide](https://docs.your-domain.com/quick-start)** in the official documentation.
+> **Next Steps:** Ready to create your admin account, add your first product, configure pickup addresses, and build your homepage? Follow the **[Quick Start Guide](https://docs.assamlabs.com/assamlabs-ecommerce/quick-start)** in the official documentation.
 
 ---
 
