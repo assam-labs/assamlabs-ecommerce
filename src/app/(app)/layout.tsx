@@ -16,7 +16,7 @@ import './globals.css'
 const SITE_NAME = process.env.SITE_NAME || 'Assam Labs'
 const SITE_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-const SITE_DESCRIPTION = 'Shop quality products online at Assam Labs.'
+const SITE_DESCRIPTION = `Shop online at ${SITE_NAME}. Browse our catalog, compare options, and order with secure payments and fast delivery.`
 
 function getMediaURL(media: unknown): string | undefined {
   if (typeof media !== 'object' || media === null || !('url' in media)) {

@@ -1,12 +1,31 @@
 import { BlogCard } from '@/components/blog/BlogCard'
 import { BlogPagination } from '@/components/blog/BlogPagination'
 import configPromise from '@payload-config'
+import { Metadata } from 'next'
 import { getPayload } from 'payload'
 
 type BlogPageProps = {
   searchParams: Promise<{
     page?: string
   }>
+}
+
+export const metadata: Metadata = {
+  title: 'Blog',
+  description:
+    'Explore our blog for the latest updates, shopping tips, product insights, helpful guides, and inspiration.',
+  openGraph: {
+    title: 'Blog',
+    description:
+      'Explore our blog for the latest updates, shopping tips, product insights, helpful guides, and inspiration.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Blog',
+    description:
+      'Explore our blog for the latest updates, shopping tips, product insights, helpful guides, and inspiration.',
+  },
 }
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {

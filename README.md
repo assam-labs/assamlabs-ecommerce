@@ -286,14 +286,9 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 <details>
 <summary><strong>Click to view all Environment Variables</strong></summary>
 <br />
-<pre><code>
-
-# --- Application & Payload CMS ---
-
+<pre><code># --- Application & Payload CMS ---
 PAYLOAD_SECRET=
-
 # PostgreSQL database connection string (Required to start the app)
-
 DATABASE_URL=
 SITE_NAME="Assamlabs Ecommerce"
 PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
@@ -337,6 +332,13 @@ RESEND_FROM_EMAIL=
 RESEND_FROM_NAME="Assam Labs Ecommerce"</code></pre>
 
 </details>
+
+#### Google OAuth — Authorized Redirect URIs _(Required)_
+
+When generating your OAuth 2.0 Web Client credentials in Google Cloud Console, you **must** add the callback URL under **Authorized redirect URIs**, otherwise customer signup and login will not work:
+
+- **Development:** `http://localhost:3000/api/auth/google/callback`
+- **Production:** `https://your-domain.com/api/auth/google/callback` _(add another URI pointing to `/api/auth/google/callback` with `localhost:3000` replaced by your live domain)_
 
 > **Note — Stripe Variables:** Stripe is not currently supported in Assam Labs Ecommerce. If `STRIPE_*` variables appear in your `.env.example`, you can safely leave them empty.
 
