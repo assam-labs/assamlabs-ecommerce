@@ -286,9 +286,14 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 <details>
 <summary><strong>Click to view all Environment Variables</strong></summary>
 <br />
-<pre><code># --- Application & Payload CMS ---
+<pre><code>
+
+# --- Application & Payload CMS ---
+
 PAYLOAD_SECRET=
+
 # PostgreSQL database connection string (Required to start the app)
+
 DATABASE_URL=
 SITE_NAME="Assamlabs Ecommerce"
 PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000
