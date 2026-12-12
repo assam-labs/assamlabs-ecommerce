@@ -38,11 +38,6 @@ const nextConfig: NextConfig = {
         }
       }),
 
-      {
-        protocol: 'https',
-        hostname: 'assets.rohitsingh.pro',
-      },
-
     ],
   },
   reactStrictMode: true,

@@ -1,6 +1,6 @@
 {
   "name": "AssamLabs Ecommerce",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "An open-source, production-ready ecommerce solution built on top of Payload CMS's official Ecommerce template, enhanced with India-first features and out-of-the-box Razorpay payment and Shiprocket shipping integrations.",
   "license": "MIT",
   "type": "module",
