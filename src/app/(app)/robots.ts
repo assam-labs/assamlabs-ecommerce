@@ -1,18 +1,18 @@
 /* eslint-disable no-restricted-exports */
 
-const baseUrl =
-  process.env.NEXT_PUBLIC_SERVER_URL ||
-  'http://localhost:3000'
+import type { MetadataRoute } from 'next'
 
-export default function robots() {
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+
+export default function robots(): MetadataRoute.Robots {
   return {
-    host: baseUrl,
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/admin/', '/api/'],
+    },
+    sitemap: `${BASE_URL}/sitemap.xml`,
+    host: BASE_URL,
   }
 }
